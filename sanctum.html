@@ -613,23 +613,99 @@ details.chron summary::-webkit-details-marker{display:none}
 /* ========================================================================
    THE SANCTUM — vanilla JS
    ===================================================================== */
-const CONFIG = { PASSWORD: "Mithrandir2026", APP_NAME: "The Sanctum", VERSION: "3.0" };
+const CONFIG = { PASSWORD: "Mithrandir2026", APP_NAME: "The Sanctum", VERSION: "3.1" };
 
 /* ---------- debounce (perf for search on large datasets) ---------- */
 const _debTimers={};
 function debounce(key,fn,ms){ clearTimeout(_debTimers[key]); _debTimers[key]=setTimeout(fn,ms||220); }
 
-/* ---------- localStorage data layer ---------- */
-const DB = {
-  k:{ name:"sanctum_mage", grimoires:"sanctum_grimoires", battles:"sanctum_battles",
+/* ---------- data layer: IndexedDB-backed with synchronous in-memory cache ----------
+   localStorage hard-caps at ~5MB. IndexedDB scales to hundreds of MB / GBs.
+   We keep a synchronous cache so the rest of the app needs no changes, persist
+   asynchronously, and auto-migrate any existing localStorage data (kept as backup). */
+const DB_KEYS={ name:"sanctum_mage", grimoires:"sanctum_grimoires", battles:"sanctum_battles",
       results:"sanctum_results", codex:"sanctum_codex", srs:"sanctum_srs",
-      days:"sanctum_days", seeded:"sanctum_seeded" },
-  get(key, def){ try{ const v=localStorage.getItem(key); return v===null?def:JSON.parse(v); }catch(e){ return def; } },
+      days:"sanctum_days", seeded:"sanctum_seeded" };
+const _clone=(v)=>{ try{ return structuredClone(v); }catch(e){ return v===undefined?v:JSON.parse(JSON.stringify(v)); } };
+
+const IDB={
+  db:null, name:'sanctum_vault', store:'kv', ok:false,
+  open(){ return new Promise((res)=>{
+    if(!('indexedDB' in window)){ res(false); return; }
+    let req; try{ req=indexedDB.open(this.name,1); }catch(e){ res(false); return; }
+    req.onupgradeneeded=()=>{ try{ req.result.createObjectStore(this.store); }catch(e){} };
+    req.onsuccess=()=>{ this.db=req.result; this.ok=true; res(true); };
+    req.onerror=()=>res(false); req.onblocked=()=>res(false);
+  });},
+  loadAll(){ return new Promise((res)=>{
+    if(!this.ok){ res({}); return; }
+    const out={};
+    try{ const tx=this.db.transaction(this.store,'readonly');
+      const cur=tx.objectStore(this.store).openCursor();
+      cur.onsuccess=e=>{ const c=e.target.result; if(c){ out[c.key]=c.value; c.continue(); } else res(out); };
+      cur.onerror=()=>res(out);
+    }catch(e){ res(out); }
+  });},
+  put(key,val){ return new Promise((res,rej)=>{
+    if(!this.ok){ rej(new Error('no-idb')); return; }
+    try{ const tx=this.db.transaction(this.store,'readwrite');
+      tx.objectStore(this.store).put(val,key);
+      tx.oncomplete=()=>res(true); tx.onerror=()=>rej(tx.error||new Error('put')); tx.onabort=()=>rej(tx.error||new Error('abort'));
+    }catch(e){ rej(e); }
+  });}
+};
+
+const CACHE={};
+let STORAGE_MODE='localStorage';   // becomes 'indexeddb' when available
+let STORAGE_READY=false;
+const _pendingWrites={};
+const DB = {
+  k:DB_KEYS,
+  get(key, def){ return (key in CACHE) ? _clone(CACHE[key]) : def; },
   set(key, val){
+    CACHE[key]=_clone(val);
+    if(STORAGE_MODE==='indexeddb'){
+      clearTimeout(_pendingWrites[key]);
+      _pendingWrites[key]=setTimeout(()=>_persist(key),120);
+      return true;
+    }
     try{ localStorage.setItem(key, JSON.stringify(val)); return true; }
     catch(e){ toast("The vault overflows, Mage — the inscription is too vast.", true); return false; }
   }
 };
+function _persist(key){
+  IDB.put(key, CACHE[key]).catch(e=>{
+    const q=/quota/i.test((e&&(e.name||e.message))||'');
+    toast(q?"The vault overflows, Mage — even the deep archive is full.":"A ward faltered while sealing to the deep archive.", true);
+  });
+}
+function flushAll(){
+  if(STORAGE_MODE!=='indexeddb') return;
+  Object.keys(_pendingWrites).forEach(k=>clearTimeout(_pendingWrites[k]));
+  Object.keys(CACHE).forEach(k=>_persist(k));
+}
+async function initStorage(){
+  const opened=await IDB.open();
+  if(opened){
+    STORAGE_MODE='indexeddb';
+    const loaded=await IDB.loadAll();
+    Object.assign(CACHE, loaded);
+    if(!Object.keys(loaded).length){ // one-time migration from localStorage
+      let migrated=0;
+      Object.values(DB_KEYS).forEach(k=>{ const v=localStorage.getItem(k);
+        if(v!==null){ try{ CACHE[k]=JSON.parse(v); migrated++; }catch(e){} } });
+      if(migrated){ flushAll(); }
+    }
+  } else { // no IndexedDB available — stay on localStorage, hydrate cache
+    STORAGE_MODE='localStorage';
+    Object.values(DB_KEYS).forEach(k=>{ const v=localStorage.getItem(k);
+      if(v!==null){ try{ CACHE[k]=JSON.parse(v); }catch(e){} } });
+  }
+  window.addEventListener('beforeunload', flushAll);
+  document.addEventListener('visibilitychange', ()=>{ if(document.hidden) flushAll(); });
+  STORAGE_READY=true;
+  return STORAGE_MODE;
+}
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
 const todayKey = () => new Date().toISOString().slice(0,10);
 
@@ -781,15 +857,22 @@ function bytesUsed(){
     total += (localStorage.getItem(k)||'').length + k.length; }
   return total*2; // UTF-16 ~2 bytes/char
 }
-function fmtBytes(b){ return b<1024?b+' B':b<1048576?(b/1024).toFixed(1)+' KB':(b/1048576).toFixed(2)+' MB'; }
-function renderStorageGauge(){
-  const used=bytesUsed(), pct=Math.min(100,Math.round(used/STORAGE_CAP*100));
+function fmtBytes(b){ return b<1024?b+' B':b<1048576?(b/1024).toFixed(1)+' KB':b<1073741824?(b/1048576).toFixed(1)+' MB':(b/1073741824).toFixed(2)+' GB'; }
+async function renderStorageGauge(){
   const fill=document.getElementById('gaugeFill'); if(!fill) return;
-  setTimeout(()=>fill.style.width=pct+'%',60);
-  fill.className='gauge-fill'+(pct>=90?' crit':pct>=70?' warn':'');
   const txt=document.getElementById('gaugeTxt');
-  let note=pct>=90?' — the vault nears its limit; export & prune images':pct>=70?' — growing heavy':'';
-  txt.textContent=`${fmtBytes(used)} of ~5 MB used (${pct}%)${note}`;
+  let used, quota, pct, label;
+  if(STORAGE_MODE==='indexeddb' && navigator.storage && navigator.storage.estimate){
+    try{ const est=await navigator.storage.estimate();
+      used=est.usage||0; quota=est.quota||0;
+      pct=quota?Math.min(100,Math.round(used/quota*100)):0; label='deep archive';
+    }catch(e){}
+  }
+  if(used===undefined){ used=bytesUsed(); quota=STORAGE_CAP; pct=Math.min(100,Math.round(used/quota*100)); label='local store'; }
+  setTimeout(()=>fill.style.width=Math.max(2,pct)+'%',60);
+  fill.className='gauge-fill'+(pct>=90?' crit':pct>=70?' warn':'');
+  const note=pct>=90?' — nearing the limit; prune images':pct>=70?' — growing heavy':'';
+  txt.textContent=`${fmtBytes(used)} of ${fmtBytes(quota)} (${pct}%) · ${label}${note}`;
 }
 
 /* ========================================================================
@@ -857,6 +940,7 @@ function attemptEnter(){
   const name=document.getElementById('mageName').value.trim();
   const pass=document.getElementById('magePass').value;
   const msg=document.getElementById('gateMsg');
+  if(!STORAGE_READY){ msg.textContent="The vault stirs awake — a moment, Mage."; return; }
   if(!name){ msg.textContent="A nameless one cannot pass."; return; }
   if(pass!==CONFIG.PASSWORD){
     msg.textContent="The wards reject you.";
@@ -2056,9 +2140,10 @@ function cardKeys(e){
 /* ========================================================================
    BOOT
    ===================================================================== */
-window.addEventListener('DOMContentLoaded',()=>{
+window.addEventListener('DOMContentLoaded',async ()=>{
   initCanvas();
   initEmbers();
+  await initStorage();
   // KaTeX may load after; re-render handled inline via renderMarkdown at display time
 });
 </script>
