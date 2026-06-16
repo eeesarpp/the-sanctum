@@ -1,0 +1,2066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Sanctum</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+<style>
+:root{
+  --bg:#0A0B14; --surface:#12102A; --gold:#C9A84C; --teal:#4CC9B8;
+  --text:#E8E0CC; --muted:#7A7090; --danger:#C94C4C; --success:#4CA86C;
+  --arch-amber:#C9A84C; --arch-blue:#7FB6FF;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:
+    radial-gradient(1200px 800px at 15% -10%, rgba(76,201,184,.10), transparent 55%),
+    radial-gradient(1000px 700px at 100% 0%, rgba(201,168,76,.10), transparent 50%),
+    radial-gradient(900px 900px at 50% 120%, rgba(120,60,180,.16), transparent 60%),
+    linear-gradient(160deg, #0b0a18 0%, #110d26 38%, #0d0a1e 70%, #08070f 100%);
+  background-attachment:fixed;
+  background-size:200% 200%,200% 200%,200% 200%,100% 100%;
+  animation:bgDrift 26s ease-in-out infinite;
+  color:var(--text);
+  font-family:'Crimson Text',serif; font-size:18px; line-height:1.6;
+  overflow-x:hidden;
+}
+@keyframes bgDrift{
+  0%{background-position:0% 0%,100% 0%,50% 100%,0 0}
+  50%{background-position:30% 20%,70% 15%,45% 80%,0 0}
+  100%{background-position:0% 0%,100% 0%,50% 100%,0 0}
+}
+#bgFx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#app{position:relative;z-index:1}
+h1,h2,h3,h4,.cinzel{font-family:'Cinzel',serif;letter-spacing:.04em}
+.mono,.score,.stat-num{font-family:'Share Tech Mono',monospace}
+button{font-family:'Cinzel',serif;cursor:pointer}
+a{color:var(--teal);text-decoration:none}
+::selection{background:var(--gold);color:#0A0B14}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:#0c0a1c}
+::-webkit-scrollbar-thumb{background:#2a2350;border-radius:6px}
+::-webkit-scrollbar-thumb:hover{background:var(--gold)}
+
+/* ---------- Arcane buttons ---------- */
+.spell-btn{
+  background:linear-gradient(180deg,#1b1740,#12102A);
+  color:var(--gold); border:1px solid var(--gold);
+  padding:12px 22px; border-radius:6px; font-size:15px;
+  letter-spacing:.08em; text-transform:uppercase;
+  position:relative; overflow:hidden; transition:.3s;
+  box-shadow:0 0 0 rgba(201,168,76,0);
+}
+.spell-btn:hover{
+  box-shadow:0 0 18px rgba(201,168,76,.55), inset 0 0 12px rgba(201,168,76,.15);
+  color:#fff; transform:translateY(-1px);
+}
+.spell-btn:active{transform:translateY(0)}
+.spell-btn.teal{color:var(--teal);border-color:var(--teal)}
+.spell-btn.teal:hover{box-shadow:0 0 18px rgba(76,201,184,.55),inset 0 0 12px rgba(76,201,184,.15)}
+.spell-btn.danger{color:var(--danger);border-color:var(--danger)}
+.spell-btn.danger:hover{box-shadow:0 0 18px rgba(201,76,76,.55),inset 0 0 12px rgba(201,76,76,.15);color:#fff}
+.spell-btn.small{padding:6px 12px;font-size:12px}
+.spell-btn:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+
+.rune-btn{
+  background:transparent;border:1px solid transparent;color:var(--muted);
+  font-size:18px;padding:4px 8px;border-radius:6px;transition:.25s;font-family:inherit;
+}
+.rune-btn:hover{color:var(--gold);text-shadow:0 0 10px rgba(201,168,76,.8)}
+.rune-btn.danger:hover{color:var(--danger);text-shadow:0 0 10px rgba(201,76,76,.8)}
+
+input,textarea,select{
+  background:#0c0a1c;border:1px solid #2a2350;color:var(--text);
+  font-family:'Crimson Text',serif;font-size:16px;padding:10px 12px;border-radius:6px;width:100%;
+  transition:.25s;
+}
+input:focus,textarea:focus,select:focus{
+  outline:none;border-color:var(--gold);box-shadow:0 0 12px rgba(201,168,76,.3)
+}
+textarea{resize:vertical;min-height:90px;line-height:1.5}
+label{display:block;color:var(--gold);font-family:'Cinzel',serif;font-size:13px;
+  letter-spacing:.06em;margin:14px 0 6px;text-transform:uppercase}
+.hint{color:var(--muted);font-size:13px;font-style:italic}
+.tex-hint{color:var(--teal);font-size:12px;font-family:'Share Tech Mono',monospace;opacity:.8}
+
+/* ---------- Panel / frame ---------- */
+.panel{
+  background:
+    linear-gradient(180deg, rgba(40,32,84,.55), rgba(18,16,42,.92)),
+    radial-gradient(120% 80% at 0% 0%, rgba(76,201,184,.06), transparent 60%),
+    radial-gradient(120% 80% at 100% 0%, rgba(201,168,76,.06), transparent 60%);
+  background-color:rgba(18,16,42,.92);
+  border:1px solid #2a2350;border-radius:10px;padding:22px;position:relative;
+  box-shadow:0 0 0 1px rgba(201,168,76,.08), 0 8px 30px rgba(0,0,0,.5),
+    inset 0 0 30px rgba(76,201,184,.04);
+  backdrop-filter:blur(2px);
+}
+.panel::before{
+  content:"";position:absolute;inset:6px;border:1px solid rgba(201,168,76,.18);
+  border-radius:6px;pointer-events:none;
+}
+.frame-corner{position:absolute;width:14px;height:14px;border:2px solid var(--gold);opacity:.5}
+.fc-tl{top:3px;left:3px;border-right:0;border-bottom:0}
+.fc-tr{top:3px;right:3px;border-left:0;border-bottom:0}
+.fc-bl{bottom:3px;left:3px;border-right:0;border-top:0}
+.fc-br{bottom:3px;right:3px;border-left:0;border-top:0}
+
+/* ---------- Sections / router ---------- */
+.section{display:none;animation:portalIn .6s ease}
+.section.active{display:block}
+@keyframes portalIn{
+  0%{opacity:0;transform:scale(.94) rotateX(6deg);filter:blur(6px)}
+  100%{opacity:1;transform:scale(1) rotateX(0);filter:blur(0)}
+}
+.wrap{max-width:1150px;margin:0 auto;padding:24px}
+
+/* ---------- Landing ---------- */
+#landing{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+  z-index:50;background:radial-gradient(ellipse at center,#141232 0%,#0A0B14 70%)}
+#runeCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.gate{position:relative;z-index:2;text-align:center;width:min(460px,92vw);padding:20px}
+.seal{width:150px;height:150px;margin:0 auto 18px;position:relative;animation:spinSeal 60s linear infinite}
+@keyframes spinSeal{to{transform:rotate(360deg)}}
+.seal .ring{position:absolute;border-radius:50%;border:1px solid var(--gold);inset:0;opacity:.7}
+.seal .ring2{inset:18px;border-color:var(--teal);opacity:.5}
+.seal .ring3{inset:36px;border-style:dashed;border-color:var(--gold);opacity:.4}
+.seal .tri{position:absolute;inset:30px;border:1px solid var(--teal);
+  clip-path:polygon(50% 0,100% 100%,0 100%);opacity:.6}
+.seal .tri2{position:absolute;inset:30px;border:1px solid var(--gold);
+  clip-path:polygon(50% 100%,100% 0,0 0);opacity:.6}
+.seal .core{position:absolute;inset:62px;border-radius:50%;
+  background:radial-gradient(circle,var(--gold),transparent 70%);
+  box-shadow:0 0 24px var(--gold);animation:pulseCore 3s ease-in-out infinite}
+@keyframes pulseCore{0%,100%{opacity:.6}50%{opacity:1}}
+.title-main{font-size:clamp(2.6rem,8vw,4.4rem);font-weight:900;
+  background:linear-gradient(90deg,#8a7426,#C9A84C,#fff6d8,#C9A84C,#8a7426);
+  background-size:200% auto;-webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;animation:shimmer 4s linear infinite;line-height:1.05}
+@keyframes shimmer{to{background-position:200% center}}
+.subtitle{color:var(--muted);font-style:italic;margin:8px 0 26px}
+.gate input{text-align:center;margin-bottom:14px}
+.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.flash-red{animation:flashRed .5s}
+@keyframes flashRed{0%,100%{box-shadow:0 0 0 transparent}50%{box-shadow:0 0 30px var(--danger)}}
+.gate-msg{color:var(--danger);min-height:24px;font-style:italic;margin-bottom:8px}
+.portal-out{animation:portalOut .8s ease forwards}
+@keyframes portalOut{to{transform:scale(2.4) rotate(8deg);opacity:0;filter:blur(20px)}}
+
+/* ---------- Navbar ---------- */
+#topnav{position:sticky;top:0;z-index:30;background:rgba(12,10,28,.92);
+  backdrop-filter:blur(6px);border-bottom:1px solid #2a2350;
+  box-shadow:0 4px 20px rgba(0,0,0,.5)}
+.nav-inner{max-width:1150px;margin:0 auto;display:flex;align-items:center;gap:18px;padding:10px 24px}
+.nav-crest{display:flex;align-items:center;gap:10px;cursor:pointer}
+.nav-crest .mini-seal{width:30px;height:30px;border:1px solid var(--gold);border-radius:50%;
+  position:relative;display:inline-block}
+.nav-crest .mini-seal::after{content:"";position:absolute;inset:7px;border:1px solid var(--teal);
+  transform:rotate(45deg)}
+.nav-crest b{font-family:'Cinzel',serif;color:var(--gold);font-size:18px;letter-spacing:.1em}
+.nav-links{display:flex;gap:6px;margin-left:8px;flex-wrap:wrap}
+.nav-link{font-family:'Cinzel',serif;font-size:13px;letter-spacing:.06em;color:var(--muted);
+  padding:7px 12px;border-radius:6px;cursor:pointer;transition:.25s;text-transform:uppercase}
+.nav-link:hover,.nav-link.active{color:var(--gold);background:rgba(201,168,76,.08);
+  text-shadow:0 0 10px rgba(201,168,76,.6)}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:14px}
+.mage-name{color:var(--teal);font-family:'Share Tech Mono',monospace;font-size:14px}
+.breadcrumb{max-width:1150px;margin:0 auto;padding:6px 24px;color:var(--muted);
+  font-size:13px;font-style:italic;border-bottom:1px solid #1a1636}
+.breadcrumb span{cursor:pointer}
+.breadcrumb span:hover{color:var(--gold)}
+
+/* ---------- Doors ---------- */
+.doors{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin:30px 0}
+.door{position:relative;height:330px;border-radius:160px 160px 12px 12px;
+  background:linear-gradient(180deg,#1a1640,#0d0b22);cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  border:2px solid var(--gold);transition:.4s;text-align:center;padding:24px;overflow:hidden}
+.door.blue{border-color:var(--arch-blue)}
+.door::after{content:"";position:absolute;inset:0;border-radius:inherit;
+  box-shadow:inset 0 0 40px rgba(201,168,76,.25);transition:.4s}
+.door.blue::after{box-shadow:inset 0 0 40px rgba(127,182,255,.25)}
+.door:hover{transform:translateY(-6px);box-shadow:0 0 40px rgba(201,168,76,.5)}
+.door.blue:hover{box-shadow:0 0 40px rgba(127,182,255,.5)}
+.door:hover::after{box-shadow:inset 0 0 70px rgba(201,168,76,.45)}
+.door.blue:hover::after{box-shadow:inset 0 0 70px rgba(127,182,255,.45)}
+.door .icon{font-size:64px;margin-bottom:14px;filter:drop-shadow(0 0 14px rgba(201,168,76,.7));animation:floaty 4s ease-in-out infinite}
+.door.blue .icon{filter:drop-shadow(0 0 14px rgba(127,182,255,.7))}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.door h2{color:var(--gold);font-size:26px}
+.door.blue h2{color:var(--arch-blue)}
+.door p{color:var(--muted);font-style:italic;margin-top:6px}
+
+/* ---------- War Council ---------- */
+.council{margin-top:18px}
+.council-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin-top:14px}
+.stat-card{background:#0c0a1c;border:1px solid #2a2350;border-radius:8px;padding:16px;text-align:center}
+.stat-card .stat-num{font-size:30px;color:var(--teal);display:block}
+.stat-card .stat-lbl{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em;margin-top:4px}
+.readiness-wrap{margin-top:16px}
+.readiness-bar{height:22px;background:#0c0a1c;border:1px solid #2a2350;border-radius:12px;overflow:hidden;position:relative}
+.readiness-fill{height:100%;background:linear-gradient(90deg,var(--teal),var(--gold));transition:width 1s ease;width:0}
+.readiness-bar span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-family:'Share Tech Mono',monospace;font-size:13px;color:#fff;text-shadow:0 0 6px #000}
+
+/* heatmap */
+.heatmap{display:flex;gap:3px;flex-wrap:wrap;margin-top:10px}
+.hm-cell{width:14px;height:14px;border-radius:3px;background:#1a1636;border:1px solid #241e44}
+.hm-cell.l1{background:#2e6b58}.hm-cell.l2{background:#3c916f}
+.hm-cell.l3{background:#4CA86C}.hm-cell.l4{background:#6fd89a;box-shadow:0 0 6px #4CA86C}
+
+.daily-badge{display:inline-flex;align-items:center;gap:8px}
+.badge{background:var(--danger);color:#fff;border-radius:12px;padding:1px 9px;font-family:'Share Tech Mono',monospace;font-size:12px}
+.badge.zero{background:#2a2350;color:var(--muted)}
+
+/* ---------- Grimoire ---------- */
+.vault-layout{display:grid;grid-template-columns:230px 1fr;gap:20px}
+.shelf{background:#0c0a1c;border:1px solid #2a2350;border-radius:8px;padding:12px;height:fit-content}
+.shelf h3{color:var(--gold);font-size:15px;margin-bottom:10px;text-align:center}
+.book-spine{background:linear-gradient(90deg,#1d1840,#15122e);border-left:4px solid var(--teal);
+  border-radius:4px;padding:10px 12px;margin-bottom:8px;cursor:pointer;transition:.25s;
+  display:flex;justify-content:space-between;align-items:center;gap:6px}
+.book-spine:hover{transform:translateX(4px);box-shadow:0 0 14px rgba(76,201,184,.3)}
+.book-spine.active{border-left-color:var(--gold);background:linear-gradient(90deg,#2a2350,#1a1636)}
+.book-spine .bt{font-family:'Cinzel',serif;font-size:14px}
+.book-spine .bc{color:var(--muted);font-size:11px;font-family:'Share Tech Mono',monospace}
+.tag-badge{display:inline-block;background:rgba(76,201,184,.12);color:var(--teal);
+  border:1px solid var(--teal);border-radius:12px;padding:1px 10px;font-size:12px;
+  font-family:'Share Tech Mono',monospace;margin:2px;cursor:pointer}
+.tag-badge.gold{background:rgba(201,168,76,.12);color:var(--gold);border-color:var(--gold)}
+.tag-badge.active{background:var(--gold);color:#0A0B14}
+.note-render{background:#0c0a1c;border:1px solid #2a2350;border-radius:8px;padding:18px;margin-top:14px;min-height:200px}
+.note-render h2{color:var(--gold);margin:.6em 0 .3em;font-size:24px}
+.note-render h3{color:var(--teal);margin:.6em 0 .3em;font-size:19px}
+.note-render code{background:#1a1636;color:var(--teal);padding:2px 6px;border-radius:4px;font-family:'Share Tech Mono',monospace;font-size:14px}
+.note-render img{max-width:100%;border:1px solid #2a2350;border-radius:6px;margin:8px 0}
+.note-render p{margin:.5em 0}
+
+/* ---------- Toolbar ---------- */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.toolbar .grow{flex:1;min-width:160px}
+
+/* ---------- Modal ---------- */
+.modal-bg{position:fixed;inset:0;background:rgba(5,4,12,.8);backdrop-filter:blur(4px);
+  z-index:60;display:none;align-items:flex-start;justify-content:center;padding:30px 16px;overflow:auto}
+.modal-bg.open{display:flex}
+.modal{width:min(720px,96vw);animation:portalIn .4s ease;margin:auto 0}
+.modal h2{color:var(--gold);margin-bottom:6px}
+.modal .modal-sub{color:var(--muted);font-style:italic;margin-bottom:12px;font-size:14px}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+
+/* ---------- Tables ---------- */
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-family:'Cinzel',serif;color:var(--gold);font-size:12px;text-transform:uppercase;
+  letter-spacing:.06em;text-align:left;padding:10px;border-bottom:1px solid var(--gold);cursor:pointer}
+th:hover{color:#fff}
+td{padding:10px;border-bottom:1px solid #1f1a3c;vertical-align:top}
+tr:hover td{background:rgba(76,201,184,.04)}
+
+/* ---------- Battlefield ---------- */
+.tab-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;border-bottom:1px solid #2a2350;padding-bottom:10px}
+.tab{font-family:'Cinzel',serif;font-size:13px;letter-spacing:.05em;color:var(--muted);
+  padding:9px 16px;border:1px solid #2a2350;border-radius:6px;cursor:pointer;transition:.25s;background:#0c0a1c;text-transform:uppercase}
+.tab:hover{color:var(--gold);border-color:var(--gold)}
+.tab.active{color:#0A0B14;background:var(--gold);border-color:var(--gold)}
+.arena-header{text-align:center;padding:24px;margin-bottom:18px;border-radius:10px;
+  background:radial-gradient(ellipse at center,#1a1640,#0d0b22);border:1px solid #2a2350}
+.arena-header h1{font-size:38px;color:var(--gold);text-shadow:0 0 20px rgba(201,168,76,.4)}
+.arena-header p{color:var(--muted);font-style:italic}
+
+.q-builder{border:1px solid #2a2350;border-radius:8px;padding:16px;margin-bottom:14px;background:#0c0a1c;position:relative}
+.q-builder .qnum{position:absolute;top:-12px;left:14px;background:var(--surface);color:var(--gold);
+  padding:2px 12px;border:1px solid var(--gold);border-radius:10px;font-family:'Cinzel',serif;font-size:12px}
+.choices-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice-row{display:flex;align-items:center;gap:8px}
+.choice-row .clet{font-family:'Share Tech Mono',monospace;color:var(--gold);width:22px}
+.correct-pick{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.correct-pick label{margin:0}
+
+/* scrolls */
+.scroll-card{background:linear-gradient(180deg,#1a1640,#12102A);border:1px solid var(--gold);
+  border-radius:8px;padding:16px;cursor:pointer;transition:.3s;position:relative}
+.scroll-card:hover{transform:translateY(-3px);box-shadow:0 0 20px rgba(201,168,76,.4)}
+.scroll-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.scroll-card h3{color:var(--gold);font-size:18px}
+.scroll-card .meta{color:var(--muted);font-size:13px;font-family:'Share Tech Mono',monospace;margin-top:6px}
+
+/* arena take */
+.timer-bar{position:sticky;top:54px;z-index:20;display:flex;justify-content:space-between;align-items:center;
+  background:#0c0a1c;border:1px solid #2a2350;border-radius:8px;padding:10px 16px;margin-bottom:14px}
+.timer{font-family:'Share Tech Mono',monospace;font-size:24px;color:var(--teal)}
+.timer.warn{color:var(--danger);animation:pulseCore 1s infinite}
+.q-card{border:1px solid #2a2350;border-radius:8px;padding:20px;margin-bottom:14px;background:#0c0a1c}
+.q-card .qtext{font-size:19px;margin-bottom:14px}
+.opt{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid #2a2350;border-radius:6px;
+  margin-bottom:10px;cursor:pointer;transition:.2s;background:#0d0b22}
+.opt:hover{border-color:var(--gold);background:#15122e}
+.opt.selected{border-color:var(--teal);box-shadow:0 0 12px rgba(76,201,184,.3);background:rgba(76,201,184,.08)}
+.opt.correct{border-color:var(--success);background:rgba(76,168,108,.15)}
+.opt.wrong{border-color:var(--danger);background:rgba(201,76,76,.15)}
+.opt .kkey{font-family:'Share Tech Mono',monospace;color:var(--gold);border:1px solid var(--gold);
+  border-radius:4px;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.confidence{display:flex;gap:8px;margin-top:8px}
+.conf-btn{font-size:12px;padding:4px 12px;border-radius:14px;border:1px solid #2a2350;background:#0d0b22;color:var(--muted)}
+.conf-btn.sure.on{background:var(--success);color:#fff;border-color:var(--success)}
+.conf-btn.guess.on{background:var(--gold);color:#0A0B14;border-color:var(--gold)}
+.key-hint{font-size:11px;color:var(--muted);font-family:'Share Tech Mono',monospace}
+.trap-note{margin-top:10px;padding:10px 14px;border-left:3px solid var(--gold);background:rgba(201,168,76,.06);
+  font-style:italic;color:var(--text);border-radius:0 6px 6px 0}
+
+/* result */
+.result-hero{text-align:center;padding:30px;border-radius:12px;margin-bottom:18px;
+  background:radial-gradient(ellipse at center,#1a1640,#0d0b22);border:1px solid var(--gold)}
+.result-hero .rank{font-size:40px;color:var(--gold);text-shadow:0 0 24px rgba(201,168,76,.5)}
+.result-hero .pct{font-family:'Share Tech Mono',monospace;font-size:60px;color:var(--teal)}
+.result-hero .pct.low{color:var(--danger)}
+
+/* bars */
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.bar-row .bl{width:160px;font-size:14px;color:var(--text);text-align:right;flex-shrink:0}
+.bar-track{flex:1;height:18px;background:#0c0a1c;border:1px solid #2a2350;border-radius:9px;overflow:hidden}
+.bar-fill{height:100%;background:linear-gradient(90deg,var(--danger),var(--gold),var(--success));border-radius:9px;transition:width .8s}
+.bar-row .bv{width:54px;font-family:'Share Tech Mono',monospace;font-size:13px;color:var(--muted)}
+
+/* misc */
+.empty{text-align:center;color:var(--muted);font-style:italic;padding:40px 20px;font-size:17px}
+.flavor-quote{color:var(--gold);font-style:italic;font-family:'Cinzel',serif;opacity:.8}
+.divider{height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:20px 0;opacity:.4}
+.row-flex{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pill{display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-family:'Share Tech Mono',monospace;border:1px solid #2a2350}
+.pill.danger{color:var(--danger);border-color:var(--danger)}
+.pill.gold{color:var(--gold);border-color:var(--gold)}
+.pill.teal{color:var(--teal);border-color:var(--teal)}
+.pill.success{color:var(--success);border-color:var(--success)}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:200;
+  background:#12102A;border:1px solid var(--gold);color:var(--text);padding:14px 24px;border-radius:8px;
+  box-shadow:0 0 30px rgba(201,168,76,.4);font-style:italic;display:none;max-width:90vw;text-align:center}
+.toast.show{display:block;animation:portalIn .4s ease}
+.toast.err{border-color:var(--danger);box-shadow:0 0 30px rgba(201,76,76,.4)}
+
+.section-title{font-size:30px;color:var(--gold);margin-bottom:4px}
+.section-sub{color:var(--muted);font-style:italic;margin-bottom:18px}
+details.chron{border:1px solid #2a2350;border-radius:8px;margin-bottom:10px;background:#0c0a1c;padding:4px 14px}
+details.chron summary{cursor:pointer;padding:10px 0;font-family:'Cinzel',serif;color:var(--text);list-style:none;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+details.chron summary::-webkit-details-marker{display:none}
+.summary-error{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+
+@media(max-width:820px){
+  .vault-layout{grid-template-columns:1fr}
+  .doors{grid-template-columns:1fr}
+  .choices-grid{grid-template-columns:1fr}
+  .bar-row .bl{width:110px;font-size:12px}
+  .nav-inner{flex-wrap:wrap}
+}
+/* ====================== V3 ADDITIONS ====================== */
+/* enhanced doors: ember glow sweep */
+.door{background:linear-gradient(180deg,#221a4e,#0d0b22)}
+.door::before{content:"";position:absolute;top:-40%;left:-30%;width:60%;height:180%;
+  background:linear-gradient(90deg,transparent,rgba(201,168,76,.12),transparent);
+  transform:rotate(18deg);transition:.6s;pointer-events:none}
+.door:hover::before{left:120%}
+.door.blue::before{background:linear-gradient(90deg,transparent,rgba(127,182,255,.14),transparent)}
+
+/* storage gauge */
+.gauge{height:14px;background:#0c0a1c;border:1px solid #2a2350;border-radius:8px;overflow:hidden;position:relative;margin-top:6px}
+.gauge-fill{height:100%;width:0;background:linear-gradient(90deg,var(--success),var(--gold));transition:width .8s}
+.gauge-fill.warn{background:linear-gradient(90deg,var(--gold),#e0902a)}
+.gauge-fill.crit{background:linear-gradient(90deg,#e0902a,var(--danger))}
+.gauge-txt{font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--muted);margin-top:4px;display:block}
+
+/* flashcard overlay */
+#cardOverlay{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;
+  padding:24px;background:radial-gradient(ellipse at center,rgba(20,18,50,.96),rgba(8,7,15,.98))}
+#cardOverlay.open{display:flex}
+.flash-wrap{width:min(680px,96vw)}
+.flash-progress{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;
+  font-family:'Share Tech Mono',monospace;color:var(--muted);font-size:13px}
+.flashcard{perspective:1600px;cursor:pointer}
+.flash-inner{position:relative;min-height:300px;transition:transform .6s;transform-style:preserve-3d}
+.flashcard.flipped .flash-inner{transform:rotateY(180deg)}
+.flash-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;padding:30px;
+  display:flex;flex-direction:column;justify-content:center;overflow:auto;
+  border:1px solid var(--gold);background:linear-gradient(180deg,#1b1640,#100d28);
+  box-shadow:0 0 40px rgba(201,168,76,.2),inset 0 0 40px rgba(201,168,76,.05)}
+.flash-back{transform:rotateY(180deg);border-color:var(--teal);
+  background:linear-gradient(180deg,#10282e,#0c1620);
+  box-shadow:0 0 40px rgba(76,201,184,.2),inset 0 0 40px rgba(76,201,184,.05)}
+.flash-face .ftag{font-family:'Cinzel',serif;letter-spacing:.1em;font-size:12px;
+  text-transform:uppercase;color:var(--gold);margin-bottom:14px;text-align:center}
+.flash-back .ftag{color:var(--teal)}
+.flash-q{font-size:22px;line-height:1.45;text-align:center}
+.flash-a{font-size:19px;line-height:1.5}
+.flash-meta{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.flash-controls{display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+.rate-btn{font-family:'Cinzel',serif;padding:12px 20px;border-radius:8px;border:1px solid;
+  background:#0c0a1c;text-transform:uppercase;font-size:13px;letter-spacing:.05em;transition:.25s}
+.rate-again{color:var(--danger);border-color:var(--danger)}
+.rate-again:hover{background:rgba(201,76,76,.18)}
+.rate-hard{color:#e0902a;border-color:#e0902a}
+.rate-hard:hover{background:rgba(224,144,42,.18)}
+.rate-good{color:var(--success);border-color:var(--success)}
+.rate-good:hover{background:rgba(76,168,108,.18)}
+.rate-easy{color:var(--teal);border-color:var(--teal)}
+.rate-easy:hover{background:rgba(76,201,184,.18)}
+.flash-done{text-align:center}
+.flash-done .big{font-size:46px;color:var(--gold);font-family:'Cinzel',serif;text-shadow:0 0 24px rgba(201,168,76,.5)}
+
+/* test bank */
+.bank-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:14px 0}
+.strat-card{border:1px solid #2a2350;border-radius:10px;padding:16px;cursor:pointer;transition:.25s;background:#0c0a1c}
+.strat-card:hover{border-color:var(--gold);box-shadow:0 0 16px rgba(201,168,76,.3);transform:translateY(-2px)}
+.strat-card.sel{border-color:var(--gold);background:rgba(201,168,76,.08)}
+.strat-card h4{color:var(--gold);font-size:15px;margin-bottom:6px}
+.strat-card p{color:var(--muted);font-size:13px;font-style:italic}
+.count-chip{display:inline-block;padding:6px 14px;border:1px solid #2a2350;border-radius:18px;cursor:pointer;
+  font-family:'Share Tech Mono',monospace;margin:3px;transition:.2s}
+.count-chip:hover{border-color:var(--teal);color:var(--teal)}
+.count-chip.sel{background:var(--teal);color:#08070f;border-color:var(--teal)}
+
+/* pagination */
+.pager{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.pager .pinfo{color:var(--muted);font-family:'Share Tech Mono',monospace;font-size:13px}
+</style>
+</head>
+<body>
+<canvas id="bgFx"></canvas>
+
+
+<!-- ============ LANDING ============ -->
+<div id="landing">
+  <canvas id="runeCanvas"></canvas>
+  <div class="gate panel" id="gatePanel">
+    <span class="frame-corner fc-tl"></span><span class="frame-corner fc-tr"></span>
+    <span class="frame-corner fc-bl"></span><span class="frame-corner fc-br"></span>
+    <div class="seal">
+      <div class="ring"></div><div class="ring ring2"></div><div class="ring ring3"></div>
+      <div class="tri"></div><div class="tri2"></div><div class="core"></div>
+    </div>
+    <h1 class="title-main">THE SANCTUM</h1>
+    <p class="subtitle">Entry is permitted only to those who bear the Seal</p>
+    <input id="mageName" placeholder="Speak your name, Mage" autocomplete="off">
+    <input id="magePass" type="password" placeholder="Inscribe the Seal" autocomplete="off">
+    <div class="gate-msg" id="gateMsg"></div>
+    <button class="spell-btn" id="enterBtn" style="width:100%">Enter the Sanctum</button>
+  </div>
+</div>
+
+<!-- ============ APP SHELL ============ -->
+<div id="app" style="display:none">
+  <nav id="topnav">
+    <div class="nav-inner">
+      <div class="nav-crest" onclick="go('home')">
+        <span class="mini-seal"></span><b>THE SANCTUM</b>
+      </div>
+      <div class="nav-links">
+        <span class="nav-link" data-nav="vault" onclick="go('vault')">Grimoire Vault</span>
+        <span class="nav-link" data-nav="battle" onclick="go('battle')">Battlefield</span>
+        <span class="nav-link" data-nav="codex" onclick="go('codex')">Error Codex</span>
+      </div>
+      <div class="nav-right">
+        <span class="mage-name" id="navMage">Mage</span>
+        <button class="rune-btn" title="Withdraw from the Sanctum" onclick="logout()">⎋</button>
+      </div>
+    </div>
+    <div class="breadcrumb" id="breadcrumb"></div>
+  </nav>
+
+  <!-- HOME -->
+  <section class="section" id="sec-home">
+    <div class="wrap">
+      <div style="text-align:center;margin-bottom:10px">
+        <h1 class="section-title" style="font-size:38px">The Grand Hall</h1>
+        <p class="section-sub" id="homeGreeting">Welcome, Mage</p>
+      </div>
+      <div class="doors">
+        <div class="door" onclick="go('vault')">
+          <div class="icon">📜</div>
+          <h2>The Grimoire Vault</h2>
+          <p>Where knowledge is preserved and mastered</p>
+        </div>
+        <div class="door blue" onclick="go('battle')">
+          <div class="icon">⚔️</div>
+          <h2>The Battlefield</h2>
+          <p>Where the worthy are tested and forged</p>
+        </div>
+      </div>
+
+      <div class="panel council">
+        <span class="frame-corner fc-tl"></span><span class="frame-corner fc-tr"></span>
+        <span class="frame-corner fc-bl"></span><span class="frame-corner fc-br"></span>
+        <div class="row-flex" style="justify-content:space-between">
+          <h2 style="color:var(--gold)">⚜ War Council</h2>
+          <div class="row-flex">
+            <button class="spell-btn small teal" onclick="go('codex')">Error Codex ▸</button>
+            <button class="spell-btn small" id="dailyBtn" onclick="startDailyReckoning()">
+              <span class="daily-badge">Daily Reckoning <span class="badge zero" id="dueBadge">0</span></span>
+            </button>
+            <button class="spell-btn small teal" onclick="go('codex');setTimeout(startCodexReview,60)">
+              <span class="daily-badge">Codex Cards <span class="badge zero" id="homeCodexBadge">0</span></span>
+            </button>
+          </div>
+        </div>
+        <div class="council-grid" id="councilGrid"></div>
+
+        <div class="readiness-wrap">
+          <label style="margin-top:6px">Sanctum Readiness</label>
+          <div class="readiness-bar"><div class="readiness-fill" id="readyFill"></div><span id="readyTxt">0%</span></div>
+          <p class="hint" id="readyHint"></p>
+        </div>
+
+        <div class="readiness-wrap">
+          <label style="margin-top:14px">Vault Storage</label>
+          <div class="gauge"><div class="gauge-fill" id="gaugeFill"></div></div>
+          <span class="gauge-txt" id="gaugeTxt">—</span>
+        </div>
+
+        <div class="divider"></div>
+        <div class="row-flex" style="justify-content:space-between;align-items:flex-start">
+          <div>
+            <label style="margin-top:0">Days in the Sanctum: <span class="mono" id="streakNum" style="color:var(--teal)">0</span></label>
+            <div class="heatmap" id="heatmap"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VAULT -->
+  <section class="section" id="sec-vault">
+    <div class="wrap">
+      <h1 class="section-title">The Grimoire Vault</h1>
+      <p class="section-sub">Where knowledge is preserved and mastered</p>
+      <div class="vault-layout">
+        <div class="shelf">
+          <h3>📚 The Shelf</h3>
+          <div id="bookShelf"></div>
+          <button class="spell-btn small" style="width:100%;margin-top:10px" onclick="openGrimoireModal()">+ Inscribe</button>
+        </div>
+        <div>
+          <div class="toolbar">
+            <input class="grow" id="vaultSearch" placeholder="Scry the Archives…" oninput="debounce('vault',renderVault)">
+            <button class="spell-btn small" onclick="openGrimoireModal()">Inscribe a New Grimoire</button>
+          </div>
+          <div id="tagFilters" class="row-flex" style="margin-bottom:8px"></div>
+          <div id="vaultMain"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BATTLE -->
+  <section class="section" id="sec-battle">
+    <div class="wrap">
+      <div class="arena-header">
+        <h1>⚔ The Battlefield ⚔</h1>
+        <p>Where the worthy are tested and forged</p>
+      </div>
+      <div class="tab-row">
+        <div class="tab active" data-tab="forge" onclick="battleTab('forge')">Forge a Trial</div>
+        <div class="tab" data-tab="arena" onclick="battleTab('arena')">Enter the Arena</div>
+        <div class="tab" data-tab="bank" onclick="battleTab('bank')">Trial of Chaos</div>
+        <div class="tab" data-tab="chronicle" onclick="battleTab('chronicle')">Chronicle of Battles</div>
+        <div class="tab" data-tab="oracle" onclick="battleTab('oracle')">The Oracle</div>
+      </div>
+      <div id="battle-forge" class="battle-pane"></div>
+      <div id="battle-arena" class="battle-pane" style="display:none"></div>
+      <div id="battle-bank" class="battle-pane" style="display:none"></div>
+      <div id="battle-chronicle" class="battle-pane" style="display:none"></div>
+      <div id="battle-oracle" class="battle-pane" style="display:none"></div>
+    </div>
+  </section>
+
+  <!-- CODEX -->
+  <section class="section" id="sec-codex">
+    <div class="wrap">
+      <h1 class="section-title">The Error Codex</h1>
+      <p class="section-sub">An ancient tome of every ward that failed you</p>
+      <div class="toolbar">
+        <button class="spell-btn small" onclick="openCodexModal()">Inscribe an Error</button>
+        <button class="spell-btn small teal" id="codexStudyBtn" onclick="startCodexReview()">
+          <span class="daily-badge">Study as Cards <span class="badge zero" id="codexDueBadge">0</span></span>
+        </button>
+        <select id="codexFilterType" style="width:auto" onchange="codexPage=0;renderCodex()">
+          <option value="">All Error Types</option>
+        </select>
+        <input class="grow" id="codexSearch" placeholder="Scry by subtopic…" oninput="debounce('codex',function(){codexPage=0;renderCodex()})">
+        <button class="spell-btn small" onclick="exportCodexCSV()">Export to CSV</button>
+      </div>
+      <div id="codexSummary" class="row-flex" style="margin-bottom:12px"></div>
+      <div class="panel"><div id="codexTableWrap"></div></div>
+    </div>
+  </section>
+</div>
+
+<!-- MODAL HOST -->
+<div class="modal-bg" id="modalBg"><div class="modal panel" id="modalBox"></div></div>
+
+<!-- FLASHCARD OVERLAY -->
+<div id="cardOverlay"><div class="flash-wrap" id="flashWrap"></div></div>
+
+<div class="toast" id="toast"></div>
+
+
+<script>
+/* ========================================================================
+   THE SANCTUM — vanilla JS
+   ===================================================================== */
+const CONFIG = { PASSWORD: "Mithrandir2026", APP_NAME: "The Sanctum", VERSION: "3.0" };
+
+/* ---------- debounce (perf for search on large datasets) ---------- */
+const _debTimers={};
+function debounce(key,fn,ms){ clearTimeout(_debTimers[key]); _debTimers[key]=setTimeout(fn,ms||220); }
+
+/* ---------- localStorage data layer ---------- */
+const DB = {
+  k:{ name:"sanctum_mage", grimoires:"sanctum_grimoires", battles:"sanctum_battles",
+      results:"sanctum_results", codex:"sanctum_codex", srs:"sanctum_srs",
+      days:"sanctum_days", seeded:"sanctum_seeded" },
+  get(key, def){ try{ const v=localStorage.getItem(key); return v===null?def:JSON.parse(v); }catch(e){ return def; } },
+  set(key, val){
+    try{ localStorage.setItem(key, JSON.stringify(val)); return true; }
+    catch(e){ toast("The vault overflows, Mage — the inscription is too vast.", true); return false; }
+  }
+};
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const todayKey = () => new Date().toISOString().slice(0,10);
+
+/* ---------- toast ---------- */
+let toastTimer;
+function toast(msg, err){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='toast show'+(err?' err':'');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.className='toast',3400);
+}
+
+/* ---------- modal ---------- */
+function openModal(html){
+  document.getElementById('modalBox').innerHTML=html;
+  document.getElementById('modalBg').classList.add('open');
+}
+function closeModal(){ document.getElementById('modalBg').classList.remove('open'); }
+document.getElementById('modalBg').addEventListener('mousedown',e=>{ if(e.target.id==='modalBg') closeModal(); });
+
+/* ---------- escape ---------- */
+function esc(s){ return (s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* ---------- markdown + katex render ---------- */
+function renderMarkdown(src){
+  if(!src) return '';
+  // protect math first
+  const math=[];
+  src=src.replace(/\$\$([\s\S]+?)\$\$/g,(m,e)=>{math.push({d:true,e});return `\u0000${math.length-1}\u0000`;});
+  src=src.replace(/\$([^\$\n]+?)\$/g,(m,e)=>{math.push({d:false,e});return `\u0000${math.length-1}\u0000`;});
+  // protect images (already html <img>) — handle markdown after escaping non-img
+  // Split out <img ...> tags so they survive escaping
+  const imgs=[];
+  src=src.replace(/<img[^>]*>/g,m=>{imgs.push(m);return `\u0001${imgs.length-1}\u0001`;});
+  let h=esc(src);
+  h=h.replace(/^### (.*)$/gm,'<h3>$1</h3>')
+     .replace(/^## (.*)$/gm,'<h2>$1</h2>')
+     .replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')
+     .replace(/\*([^*]+)\*/g,'<em>$1</em>')
+     .replace(/`([^`]+)`/g,'<code>$1</code>');
+  // paragraphs / line breaks
+  h=h.split(/\n{2,}/).map(p=>/^<h[23]>/.test(p.trim())?p:`<p>${p.replace(/\n/g,'<br>')}</p>`).join('');
+  // restore imgs
+  h=h.replace(/\u0001(\d+)\u0001/g,(m,i)=>imgs[+i]);
+  // restore math (render via KaTeX)
+  h=h.replace(/\u0000(\d+)\u0000/g,(m,i)=>{
+    const {d,e}=math[+i];
+    try{ return window.katex?katex.renderToString(e,{displayMode:d,throwOnError:false}):e; }
+    catch(err){ return esc(e); }
+  });
+  return h;
+}
+function renderInline(src){
+  // markdown + math without paragraph wrapping (for choices, short fields)
+  let h=renderMarkdown(src);
+  return h.replace(/^<p>/,'').replace(/<\/p>$/,'').replace(/<\/p><p>/g,' ');
+}
+function renderMathIn(el){
+  if(!window.katex) return;
+}
+
+/* ---------- image paste handler ---------- */
+function attachImagePaste(el){
+  el.addEventListener('paste', async (ev)=>{
+    const items = ev.clipboardData && ev.clipboardData.items;
+    if(!items) return;
+    for(const it of items){
+      if(it.type && it.type.indexOf('image')===0){
+        ev.preventDefault();
+        const file=it.getAsFile();
+        const dataUri=await downscaleImage(file);
+        insertAtCursor(el, `\n<img src="${dataUri}" alt="rune-sketch">\n`);
+        toast("A rune-image is bound to the inscription.");
+      }
+    }
+  });
+}
+function downscaleImage(file){
+  return new Promise(res=>{
+    const reader=new FileReader();
+    reader.onload=()=>{
+      const img=new Image();
+      img.onload=()=>{
+        const max=1000; let {width,height}=img;
+        if(width>max){ height=Math.round(height*max/width); width=max; }
+        const c=document.createElement('canvas'); c.width=width; c.height=height;
+        c.getContext('2d').drawImage(img,0,0,width,height);
+        res(c.toDataURL('image/jpeg',0.82));
+      };
+      img.src=reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+function insertAtCursor(el,text){
+  const s=el.selectionStart, e=el.selectionEnd, v=el.value;
+  el.value=v.slice(0,s)+text+v.slice(e);
+  el.selectionStart=el.selectionEnd=s+text.length;
+  el.dispatchEvent(new Event('input'));
+}
+
+/* ========================================================================
+   AMBIENT EMBERS / ASH (background canvas, runs app-wide)
+   ===================================================================== */
+let _emberStarted=false;
+function initEmbers(){
+  if(_emberStarted) return; _emberStarted=true;
+  const cv=document.getElementById('bgFx'), ctx=cv.getContext('2d');
+  let W,H,embers;
+  function spawn(){
+    return { x:Math.random()*W, y:H+Math.random()*40,
+      vy:-(0.25+Math.random()*0.85), vx:(Math.random()-.5)*0.45,
+      r:0.6+Math.random()*2.4, life:0, max:260+Math.random()*420,
+      hue:Math.random()<0.78?'gold':'ash', flick:Math.random()*Math.PI*2 };
+  }
+  function resize(){ W=cv.width=window.innerWidth; H=cv.height=window.innerHeight;
+    const n=Math.min(46,Math.floor(W/30));
+    embers=Array.from({length:n},()=>{const e=spawn();e.y=Math.random()*H;e.life=Math.random()*e.max;return e;});
+  }
+  resize(); window.addEventListener('resize',resize);
+  (function loop(){
+    requestAnimationFrame(loop);
+    if(document.hidden) return;
+    ctx.clearRect(0,0,W,H);
+    for(let i=0;i<embers.length;i++){
+      const e=embers[i];
+      e.life++; e.y+=e.vy; e.x+=e.vx+Math.sin((e.life+e.flick)*0.03)*0.3;
+      if(e.y<-10||e.life>e.max){ embers[i]=spawn(); continue; }
+      const fade=1-e.life/e.max;
+      const tw=0.55+0.45*Math.sin(e.life*0.12+e.flick);
+      const a=fade*tw* (e.hue==='gold'?0.75:0.4);
+      ctx.beginPath(); ctx.arc(e.x,e.y,e.r,0,6.2832);
+      if(e.hue==='gold'){ ctx.fillStyle=`rgba(${230+Math.floor(25*tw)},${150+Math.floor(60*tw)},60,${a})`;
+        ctx.shadowColor='rgba(224,144,42,'+a+')'; ctx.shadowBlur=8; }
+      else { ctx.fillStyle=`rgba(150,140,160,${a})`; ctx.shadowBlur=0; }
+      ctx.fill();
+    }
+    ctx.shadowBlur=0;
+  })();
+}
+
+/* ========================================================================
+   STORAGE GAUGE (scalability safeguard)
+   ===================================================================== */
+const STORAGE_CAP = 5 * 1024 * 1024; // ~5MB localStorage ceiling
+function bytesUsed(){
+  let total=0;
+  for(const k in localStorage){ if(!localStorage.hasOwnProperty(k)) continue;
+    if(k.indexOf('sanctum_')!==0) continue;
+    total += (localStorage.getItem(k)||'').length + k.length; }
+  return total*2; // UTF-16 ~2 bytes/char
+}
+function fmtBytes(b){ return b<1024?b+' B':b<1048576?(b/1024).toFixed(1)+' KB':(b/1048576).toFixed(2)+' MB'; }
+function renderStorageGauge(){
+  const used=bytesUsed(), pct=Math.min(100,Math.round(used/STORAGE_CAP*100));
+  const fill=document.getElementById('gaugeFill'); if(!fill) return;
+  setTimeout(()=>fill.style.width=pct+'%',60);
+  fill.className='gauge-fill'+(pct>=90?' crit':pct>=70?' warn':'');
+  const txt=document.getElementById('gaugeTxt');
+  let note=pct>=90?' — the vault nears its limit; export & prune images':pct>=70?' — growing heavy':'';
+  txt.textContent=`${fmtBytes(used)} of ~5 MB used (${pct}%)${note}`;
+}
+
+/* ========================================================================
+   ROUTER
+   ===================================================================== */
+const SECTION_META={
+  home:{title:'The Grand Hall',crumb:['The Sanctum']},
+  vault:{title:'The Grimoire Vault',crumb:['The Sanctum','Grimoire Vault']},
+  battle:{title:'The Battlefield',crumb:['The Sanctum','Battlefield']},
+  codex:{title:'The Error Codex',crumb:['The Sanctum','Error Codex']}
+};
+let currentSection='home';
+function go(sec){
+  currentSection=sec;
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  const el=document.getElementById('sec-'+sec);
+  el.classList.add('active');
+  document.querySelectorAll('.nav-link').forEach(l=>l.classList.toggle('active',l.dataset.nav===sec));
+  // breadcrumb
+  const crumb=SECTION_META[sec].crumb;
+  document.getElementById('breadcrumb').innerHTML=crumb.map((c,i)=>
+    i===0?`<span onclick="go('home')">${c}</span>`:` ❯ ${esc(c)}`).join('');
+  window.scrollTo(0,0);
+  if(sec==='home') renderHome();
+  if(sec==='vault') renderVault();
+  if(sec==='battle') renderBattle();
+  if(sec==='codex') renderCodex();
+}
+
+/* ========================================================================
+   PARTICLE / RUNE CANVAS
+   ===================================================================== */
+function initCanvas(){
+  const cv=document.getElementById('runeCanvas'), ctx=cv.getContext('2d');
+  let W,H,parts; const RUNES='ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ✦✧⟡';
+  function resize(){ W=cv.width=window.innerWidth; H=cv.height=window.innerHeight;
+    parts=[]; const n=Math.min(70,Math.floor(W/22));
+    for(let i=0;i<n;i++) parts.push({
+      x:Math.random()*W,y:Math.random()*H,
+      vy:-(0.2+Math.random()*0.6),vx:(Math.random()-.5)*0.3,
+      r:RUNES[Math.floor(Math.random()*RUNES.length)],
+      s:10+Math.random()*16,a:0.1+Math.random()*0.4,
+      gold:Math.random()>0.5
+    });
+  }
+  resize(); window.addEventListener('resize',resize);
+  (function loop(){
+    if(document.getElementById('landing').style.display==='none') return;
+    ctx.clearRect(0,0,W,H);
+    parts.forEach(p=>{
+      p.y+=p.vy; p.x+=p.vx;
+      if(p.y<-20){p.y=H+20;p.x=Math.random()*W;}
+      ctx.font=`${p.s}px 'Share Tech Mono',monospace`;
+      ctx.fillStyle=p.gold?`rgba(201,168,76,${p.a})`:`rgba(76,201,184,${p.a})`;
+      ctx.fillText(p.r,p.x,p.y);
+    });
+    requestAnimationFrame(loop);
+  })();
+}
+
+/* ========================================================================
+   AUTH / LANDING
+   ===================================================================== */
+function attemptEnter(){
+  const name=document.getElementById('mageName').value.trim();
+  const pass=document.getElementById('magePass').value;
+  const msg=document.getElementById('gateMsg');
+  if(!name){ msg.textContent="A nameless one cannot pass."; return; }
+  if(pass!==CONFIG.PASSWORD){
+    msg.textContent="The wards reject you.";
+    const gp=document.getElementById('gatePanel');
+    gp.classList.remove('shake','flash-red'); void gp.offsetWidth;
+    gp.classList.add('shake','flash-red');
+    document.getElementById('magePass').value='';
+    return;
+  }
+  msg.textContent="";
+  DB.set(DB.k.name,name);
+  const gp=document.getElementById('gatePanel');
+  gp.classList.add('portal-out');
+  setTimeout(()=>{ document.getElementById('landing').style.display='none'; bootApp(); },750);
+}
+document.getElementById('enterBtn').addEventListener('click',attemptEnter);
+document.getElementById('magePass').addEventListener('keydown',e=>{if(e.key==='Enter')attemptEnter();});
+document.getElementById('mageName').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('magePass').focus();});
+
+function logout(){
+  document.getElementById('app').style.display='none';
+  const land=document.getElementById('landing');
+  land.style.display='flex';
+  const gp=document.getElementById('gatePanel');
+  gp.classList.remove('portal-out','shake','flash-red');
+  document.getElementById('magePass').value='';
+  toast("You withdraw from the Sanctum. Your works remain sealed.");
+  initCanvas();
+}
+
+function bootApp(){
+  const name=DB.get(DB.k.name,'Mage');
+  document.getElementById('navMage').textContent='Mage '+name;
+  document.getElementById('homeGreeting').textContent=`Welcome, Mage ${name}. The Sanctum stirs at your presence.`;
+  document.getElementById('app').style.display='block';
+  initEmbers();
+  recordDay();
+  seedGrimoires();
+  go('home');
+}
+
+/* mark today as a "day in the sanctum" only when a battle is completed;
+   recordDay here just ensures structure exists */
+function recordDay(){ /* streak is computed from battle results days set */ }
+
+
+/* ========================================================================
+   HOME / WAR COUNCIL
+   ===================================================================== */
+function renderHome(){
+  const results=DB.get(DB.k.results,[]);
+  const total=results.length;
+  const avg=total?Math.round(results.reduce((a,r)=>a+r.pct,0)/total):0;
+  // weakest subject across all results (by subject accuracy)
+  const subjStat=subjectAccuracy(results);
+  let weakest='—', weakAcc=101;
+  Object.entries(subjStat).forEach(([s,o])=>{ const acc=o.total?o.correct/o.total*100:101; if(acc<weakAcc){weakAcc=acc;weakest=s;} });
+  const last=results[results.length-1];
+  const grid=document.getElementById('councilGrid');
+  grid.innerHTML=`
+    ${statCard(total,'Battles Fought')}
+    ${statCard(avg+'%','Average Score')}
+    ${statCard(total?esc(weakest):'—','Weakest Subject')}
+    ${statCard(last?last.pct+'%':'—','Last Battle')}
+    ${statCard(last?fmtDate(last.date):'—','Last Battle Date')}
+  `;
+  // readiness
+  const rd=computeReadiness();
+  const fill=document.getElementById('readyFill');
+  setTimeout(()=>{fill.style.width=rd.pct+'%';},80);
+  document.getElementById('readyTxt').textContent=rd.pct+'%';
+  document.getElementById('readyHint').textContent=rd.hint;
+  // streak + heatmap
+  const {streak,days}=computeStreak();
+  document.getElementById('streakNum').textContent=streak;
+  renderHeatmap(days);
+  // daily reckoning due
+  const due=dueCards().length;
+  const badge=document.getElementById('dueBadge');
+  badge.textContent=due; badge.className='badge'+(due?'':' zero');
+  document.getElementById('dailyBtn').disabled=false;
+  // codex cards due
+  const cdue=codexDueCount();
+  const hb=document.getElementById('homeCodexBadge');
+  if(hb){ hb.textContent=cdue; hb.className='badge'+(cdue?'':' zero'); }
+  // storage gauge
+  renderStorageGauge();
+}
+function statCard(num,lbl){ return `<div class="stat-card"><span class="stat-num">${num}</span><span class="stat-lbl">${lbl}</span></div>`; }
+function fmtDate(iso){ const d=new Date(iso); return d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}); }
+
+function subjectAccuracy(results){
+  const m={};
+  results.forEach(r=>r.answers.forEach(a=>{
+    const s=a.subject||r.subject||'Unbound';
+    m[s]=m[s]||{correct:0,total:0};
+    m[s].total++; if(a.correct) m[s].correct++;
+  }));
+  return m;
+}
+
+/* ----- streak + heatmap ----- */
+function battleDaysSet(){
+  const results=DB.get(DB.k.results,[]);
+  const set=new Set(results.map(r=>r.date.slice(0,10)));
+  return set;
+}
+function computeStreak(){
+  const set=battleDaysSet();
+  let streak=0; let d=new Date();
+  // if today not present, start from yesterday for "current streak" leniency? keep strict: count back from today
+  for(;;){ const k=d.toISOString().slice(0,10); if(set.has(k)){streak++; d.setDate(d.getDate()-1);} else break; }
+  return {streak,days:set};
+}
+function renderHeatmap(daysSet){
+  const counts={};
+  DB.get(DB.k.results,[]).forEach(r=>{const k=r.date.slice(0,10);counts[k]=(counts[k]||0)+1;});
+  const hm=document.getElementById('heatmap'); hm.innerHTML='';
+  const N=70; const today=new Date();
+  for(let i=N-1;i>=0;i--){
+    const d=new Date(today); d.setDate(today.getDate()-i);
+    const k=d.toISOString().slice(0,10); const c=counts[k]||0;
+    let lvl=0; if(c>=1)lvl=1; if(c>=2)lvl=2; if(c>=3)lvl=3; if(c>=5)lvl=4;
+    const cell=document.createElement('div');
+    cell.className='hm-cell'+(lvl?' l'+lvl:'');
+    cell.title=`${k}: ${c} battle(s)`;
+    hm.appendChild(cell);
+  }
+}
+
+/* ----- readiness ----- */
+function computeReadiness(){
+  const results=DB.get(DB.k.results,[]);
+  const grimoires=DB.get(DB.k.grimoires,[]);
+  if(!results.length){
+    return {pct:0,hint:"The Oracle cannot yet read your fate — fight your first battle."};
+  }
+  // accuracy component (avg of last up to 10 battles)
+  const recentR=results.slice(-10);
+  const accuracy=recentR.reduce((a,r)=>a+r.pct,0)/recentR.length; // 0-100
+  // coverage: subjects with notes + subjects practiced / 4 core subjects
+  const core=['Mathematics','Electronics (ELEX)','GEAS','ESAT/Communications'];
+  const practiced=new Set(); results.forEach(r=>r.answers.forEach(a=>practiced.add(a.subject||r.subject)));
+  const noted=new Set(grimoires.filter(g=>(g.notes||'').trim().length>40).map(g=>g.subject));
+  let cov=0; core.forEach(s=>{ if(practiced.has(s))cov+=0.6; if(noted.has(s))cov+=0.4; });
+  cov=Math.min(1,cov/core.length)*100;
+  // recency: days since last battle
+  const lastDay=new Date(results[results.length-1].date);
+  const dayDiff=(Date.now()-lastDay)/(1000*3600*24);
+  const recency=Math.max(0,100-dayDiff*8);
+  const pct=Math.round(accuracy*0.5+cov*0.3+recency*0.2);
+  let hint;
+  if(pct>=85) hint="The Sanctum deems you ready. The board shall not break you.";
+  else if(pct>=65) hint="Your power grows. Sharpen your weakest arts.";
+  else if(pct>=40) hint="The path is long. Study the grimoires and return to the arena often.";
+  else hint="The wards are thin. Forge trials and inscribe your errors.";
+  return {pct:Math.max(0,Math.min(100,pct)),hint};
+}
+
+/* ========================================================================
+   GRIMOIRE VAULT
+   ===================================================================== */
+const CORE_GRIMOIRES=[
+  {icon:'📐',title:'Mathematics',subject:'Mathematics'},
+  {icon:'⚡',title:'Electronics (ELEX)',subject:'Electronics (ELEX)'},
+  {icon:'🌍',title:'GEAS',subject:'GEAS'},
+  {icon:'📡',title:'ESAT/Communications',subject:'ESAT/Communications'}
+];
+function seedGrimoires(){
+  if(DB.get(DB.k.seeded,false)) return;
+  const list=CORE_GRIMOIRES.map(c=>({id:uid(),icon:c.icon,title:c.title,subject:c.subject,notes:'',created:Date.now(),updated:Date.now()}));
+  DB.set(DB.k.grimoires,list);
+  DB.set(DB.k.seeded,true);
+}
+let activeBook=null, activeTagFilter='';
+function renderVault(){
+  const grims=DB.get(DB.k.grimoires,[]);
+  const search=(document.getElementById('vaultSearch').value||'').toLowerCase();
+  // shelf
+  const shelf=document.getElementById('bookShelf'); shelf.innerHTML='';
+  if(!grims.length){ shelf.innerHTML='<p class="hint">The shelf is bare.</p>'; }
+  grims.forEach(g=>{
+    const div=document.createElement('div');
+    div.className='book-spine'+(activeBook===g.id?' active':'');
+    div.onclick=()=>{activeBook=g.id;renderVault();};
+    div.innerHTML=`<span class="bt">${g.icon||'📖'} ${esc(g.title)}</span><span class="bc">${esc(g.subject||'')}</span>`;
+    shelf.appendChild(div);
+  });
+  // tag filters
+  const tags=[...new Set(grims.map(g=>g.subject).filter(Boolean))];
+  const tf=document.getElementById('tagFilters');
+  tf.innerHTML=`<span class="tag-badge gold ${activeTagFilter===''?'active':''}" onclick="setTagFilter('')">All</span>`+
+    tags.map(t=>`<span class="tag-badge ${activeTagFilter===t?'active':''}" onclick="setTagFilter('${esc(t).replace(/'/g,"\\'")}')">${esc(t)}</span>`).join('');
+  // main
+  let pool=grims;
+  if(activeTagFilter) pool=pool.filter(g=>g.subject===activeTagFilter);
+  if(search) pool=pool.filter(g=>(g.title+' '+g.notes+' '+g.subject).toLowerCase().includes(search));
+  const main=document.getElementById('vaultMain');
+
+  if(activeBook && pool.find(g=>g.id===activeBook)){
+    const g=pool.find(x=>x.id===activeBook);
+    main.innerHTML=`
+      <div class="panel">
+        <div class="row-flex" style="justify-content:space-between">
+          <div>
+            <h2 style="color:var(--gold)">${g.icon||'📖'} ${esc(g.title)}</h2>
+            <span class="tag-badge">${esc(g.subject||'Unbound')}</span>
+          </div>
+          <div class="row-flex">
+            <button class="rune-btn" title="Amend this Grimoire" onclick="openGrimoireModal('${g.id}')">✎</button>
+            <button class="rune-btn danger" title="Unmake" onclick="deleteGrimoire('${g.id}')">🜂</button>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="note-render">${g.notes&&g.notes.trim()?renderMarkdown(g.notes):'<p class="flavor-quote">This grimoire awaits its first inscription. Press ✎ to begin.</p>'}</div>
+      </div>`;
+  } else if(pool.length){
+    main.innerHTML=pool.map(g=>`
+      <div class="panel" style="margin-bottom:14px;cursor:pointer" onclick="activeBook='${g.id}';renderVault()">
+        <div class="row-flex" style="justify-content:space-between">
+          <h3 style="color:var(--gold)">${g.icon||'📖'} ${esc(g.title)}</h3>
+          <span class="tag-badge">${esc(g.subject||'Unbound')}</span>
+        </div>
+        <p class="hint" style="margin-top:6px">${g.notes&&g.notes.trim()?esc(g.notes.replace(/[#*`<].*?>/g,'').slice(0,120))+'…':'An empty shell, waiting to be filled.'}</p>
+      </div>`).join('');
+  } else {
+    main.innerHTML='<div class="empty">The archives hold no such knowledge. Scry with other words, or inscribe anew.</div>';
+  }
+}
+function setTagFilter(t){ activeTagFilter=t; activeBook=null; renderVault(); }
+
+function openGrimoireModal(id){
+  const grims=DB.get(DB.k.grimoires,[]);
+  const g=id?grims.find(x=>x.id===id):null;
+  openModal(`
+    <h2>${g?'Amend the Grimoire':'Inscribe a New Grimoire'}</h2>
+    <p class="modal-sub">Bind knowledge to the eternal shelf. <span class="tex-hint">ƒ(x): wrap math in $…$ or $$…$$</span></p>
+    <label>Title</label>
+    <input id="gmTitle" value="${g?esc(g.title):''}" placeholder="Name this tome">
+    <label>Subject Tag</label>
+    <input id="gmSubject" value="${g?esc(g.subject):''}" placeholder="e.g. Mathematics" list="subjList">
+    <datalist id="subjList">${CORE_GRIMOIRES.map(c=>`<option value="${c.subject}">`).join('')}</datalist>
+    <label>Icon (optional glyph)</label>
+    <input id="gmIcon" value="${g?esc(g.icon||''):''}" placeholder="📖" style="width:120px">
+    <label>The Inscription <span class="tex-hint">— markdown: ## heading, **bold**, *italic*, \`code\` · paste images directly</span></label>
+    <textarea id="gmNotes" style="min-height:240px" placeholder="Pour your knowledge here, Mage…">${g?esc(g.notes):''}</textarea>
+    <div class="modal-actions">
+      <button class="spell-btn danger small" onclick="closeModal()">Abandon</button>
+      <button class="spell-btn" onclick="saveGrimoire('${g?g.id:''}')">Seal the Inscription</button>
+    </div>
+  `);
+  attachImagePaste(document.getElementById('gmNotes'));
+}
+function saveGrimoire(id){
+  const title=document.getElementById('gmTitle').value.trim();
+  if(!title){ toast("A grimoire must bear a name.",true); return; }
+  const grims=DB.get(DB.k.grimoires,[]);
+  const data={ title, subject:document.getElementById('gmSubject').value.trim(),
+    icon:document.getElementById('gmIcon').value.trim()||'📖',
+    notes:document.getElementById('gmNotes').value };
+  if(id){ const g=grims.find(x=>x.id===id); Object.assign(g,data,{updated:Date.now()}); }
+  else { grims.push({id:uid(),...data,created:Date.now(),updated:Date.now()}); activeBook=grims[grims.length-1].id; }
+  if(DB.set(DB.k.grimoires,grims)){ closeModal(); renderVault(); toast("The inscription is sealed."); }
+}
+function deleteGrimoire(id){
+  openConfirm("Unmake this Grimoire?","Its knowledge will be lost to the void, forever.",()=>{
+    let grims=DB.get(DB.k.grimoires,[]).filter(g=>g.id!==id);
+    DB.set(DB.k.grimoires,grims); if(activeBook===id)activeBook=null; renderVault(); toast("The grimoire is dispelled.");
+  });
+}
+
+function openConfirm(title,body,onYes){
+  openModal(`
+    <h2 style="color:var(--danger)">${esc(title)}</h2>
+    <p class="modal-sub">${esc(body)}</p>
+    <div class="modal-actions">
+      <button class="spell-btn small" onclick="closeModal()">Spare it</button>
+      <button class="spell-btn danger small" id="confirmYes">Unmake it</button>
+    </div>`);
+  document.getElementById('confirmYes').onclick=()=>{ closeModal(); onYes(); };
+}
+
+
+/* ========================================================================
+   BATTLEFIELD
+   ===================================================================== */
+let activeBattleTab='forge';
+function renderBattle(){ battleTab(activeBattleTab); }
+function battleTab(t){
+  activeBattleTab=t;
+  document.querySelectorAll('#sec-battle .tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===t));
+  document.querySelectorAll('.battle-pane').forEach(p=>p.style.display='none');
+  document.getElementById('battle-'+t).style.display='block';
+  if(t==='forge') renderForge();
+  if(t==='arena') renderArena();
+  if(t==='bank') renderBank();
+  if(t==='chronicle') renderChronicle();
+  if(t==='oracle') renderOracle();
+}
+
+/* ----- the question parser (exact spec) ----- */
+function parseScroll(text){
+  const blocks = text.split(/\n(?=\s*\d+[\.\)]\s)/); // new block at "1." / "2)"
+  return blocks.map(b=>{
+    const lines = b.split('\n').map(l=>l.trim()).filter(Boolean);
+    const q = { question:"", choices:["","","",""], correct:0, trap:"", subtopic:"" };
+    let ansLetter = null;
+    lines.forEach(l=>{
+      let m;
+      if((m = l.match(/^\d+[\.\)]\s*(.+)/)) && !q.question){ q.question = m[1]; }
+      else if((m = l.match(/^([A-D])[\.\)]\s*(.+?)\s*\*?$/i))){ q.choices["ABCD".indexOf(m[1].toUpperCase())] = m[2]; }
+      else if((m = l.match(/^Answer\s*[:\-]\s*([A-D])/i))){ ansLetter = m[1].toUpperCase(); }
+      else if((m = l.match(/^Subtopic\s*[:\-]\s*(.+)/i))){ q.subtopic = m[1]; }
+      else if((m = l.match(/^(?:Trap|Note)\s*[:\-]\s*(.+)/i))){ q.trap = m[1]; }
+      else if(q.question){ q.question += " " + l; }
+    });
+    if(ansLetter) q.correct = "ABCD".indexOf(ansLetter);
+    return q.question ? q : null;
+  }).filter(Boolean);
+}
+
+let forgeQuestions=[]; // working set for manual builder
+function renderForge(){
+  const pane=document.getElementById('battle-forge');
+  pane.innerHTML=`
+    <div class="panel">
+      <h2 style="color:var(--gold)">⚒ Forge a Trial</h2>
+      <p class="modal-sub">Shape a gauntlet worthy of an aspiring Archmage.</p>
+      <div class="row-flex">
+        <div style="flex:2;min-width:200px"><label>Trial Name</label><input id="fName" placeholder="e.g. Thermodynamics Gauntlet"></div>
+        <div style="flex:1;min-width:140px"><label>Subject Tag</label><input id="fSubject" list="subjList2" placeholder="Subject"><datalist id="subjList2">${CORE_GRIMOIRES.map(c=>`<option value="${c.subject}">`).join('')}</datalist></div>
+        <div style="flex:1;min-width:120px"><label>Time Limit (min)</label><input id="fTime" type="number" min="0" placeholder="0 = none"></div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="row-flex" style="justify-content:space-between">
+        <h3 style="color:var(--teal)">Inscribe Questions</h3>
+        <div class="row-flex">
+          <button class="spell-btn small teal" onclick="openSummonModal()">📜 Summon from Scroll</button>
+          <button class="spell-btn small" onclick="addForgeQuestion()">+ Add Question</button>
+        </div>
+      </div>
+      <div id="forgeQList"></div>
+      <div class="modal-actions">
+        <button class="spell-btn danger small" onclick="forgeQuestions=[];renderForgeQ();document.getElementById('fName').value='';">Clear the Forge</button>
+        <button class="spell-btn" onclick="saveForge()">Seal the Trial</button>
+      </div>
+    </div>`;
+  renderForgeQ();
+}
+function addForgeQuestion(data){
+  forgeQuestions.push(data||{question:"",choices:["","","",""],correct:0,trap:"",subtopic:""});
+  renderForgeQ();
+}
+function renderForgeQ(){
+  const wrap=document.getElementById('forgeQList'); if(!wrap) return;
+  if(!forgeQuestions.length){ wrap.innerHTML='<div class="empty">The forge is cold. Add a question or summon from a scroll.</div>'; return; }
+  wrap.innerHTML=forgeQuestions.map((q,i)=>`
+    <div class="q-builder">
+      <span class="qnum">Rune ${i+1}</span>
+      <div class="row-flex" style="justify-content:flex-end"><button class="rune-btn danger" title="Remove" onclick="forgeQuestions.splice(${i},1);renderForgeQ()">🜂</button></div>
+      <label>Question <span class="tex-hint">ƒ(x) $…$ ok · paste image ok</span></label>
+      <textarea data-fq="${i}" data-k="question" style="min-height:60px">${esc(q.question)}</textarea>
+      <label>Subtopic</label>
+      <input data-fq="${i}" data-k="subtopic" value="${esc(q.subtopic)}" placeholder="e.g. Thermodynamics">
+      <label>Choices</label>
+      <div class="choices-grid">
+        ${[0,1,2,3].map(c=>`<div class="choice-row"><span class="clet">${'ABCD'[c]})</span><input data-fq="${i}" data-k="choice${c}" value="${esc(q.choices[c])}"></div>`).join('')}
+      </div>
+      <div class="correct-pick">
+        <label style="margin:0">Correct Ward:</label>
+        ${[0,1,2,3].map(c=>`<label style="display:inline-flex;gap:4px;align-items:center;color:var(--text);text-transform:none;font-family:inherit;margin:0"><input type="radio" name="fcorrect${i}" style="width:auto" ${q.correct===c?'checked':''} onchange="forgeQuestions[${i}].correct=${c}"> ${'ABCD'[c]}</label>`).join('')}
+      </div>
+      <label>Trap / Notes (optional)</label>
+      <input data-fq="${i}" data-k="trap" value="${esc(q.trap)}" placeholder="The lure that breaks the unwary">
+    </div>`).join('');
+  wrap.querySelectorAll('[data-fq]').forEach(el=>{
+    el.addEventListener('input',e=>{
+      const i=+el.dataset.fq, k=el.dataset.k;
+      if(k.startsWith('choice')) forgeQuestions[i].choices[+k.slice(6)]=el.value;
+      else forgeQuestions[i][k]=el.value;
+    });
+    if(el.tagName==='TEXTAREA') attachImagePaste(el);
+  });
+}
+function saveForge(){
+  const name=document.getElementById('fName').value.trim();
+  if(!name){ toast("Name your trial, Mage.",true); return; }
+  const valid=forgeQuestions.filter(q=>q.question.trim());
+  if(!valid.length){ toast("A trial needs at least one question.",true); return; }
+  const battles=DB.get(DB.k.battles,[]);
+  battles.push({
+    id:uid(), name, subject:document.getElementById('fSubject').value.trim()||'Unbound',
+    timeLimit:Math.max(0,parseInt(document.getElementById('fTime').value)||0),
+    questions:valid.map(q=>({...q})), created:Date.now()
+  });
+  if(DB.set(DB.k.battles,battles)){
+    forgeQuestions=[]; document.getElementById('fName').value=''; document.getElementById('fTime').value='';
+    toast("The trial is forged and sealed. Enter the Arena when ready.");
+    battleTab('arena');
+  }
+}
+
+/* ----- Summon from Scroll ----- */
+let summonParsed=[];
+function openSummonModal(){
+  openModal(`
+    <h2>📜 Summon from Scroll</h2>
+    <p class="modal-sub">Paste raw questions. The Sanctum shall parse them. Verify the omens before sealing.</p>
+    <label>Raw Scroll</label>
+    <textarea id="summonText" style="min-height:200px" placeholder="1. Question text…\nA) choice\nB) choice\nC) choice\nD) choice\nAnswer: B\nSubtopic: Topic\nTrap: optional"></textarea>
+    <div class="row-flex" style="justify-content:flex-end;margin-top:8px">
+      <button class="spell-btn small teal" onclick="doSummonParse()">Reveal the Omens</button>
+    </div>
+    <div id="summonPreview"></div>
+    <div class="modal-actions">
+      <button class="spell-btn danger small" onclick="closeModal()">Abandon</button>
+      <button class="spell-btn" id="summonSeal" onclick="commitSummon()" disabled>Bind to the Forge</button>
+    </div>`);
+  document.getElementById('summonText').value=
+`1. Which law of thermodynamics states that energy cannot be created nor destroyed, only transformed from one form to another?
+A) Zeroth Law of Thermodynamics
+B) First Law of Thermodynamics
+C) Second Law of Thermodynamics
+D) Third Law of Thermodynamics
+Answer: B
+Subtopic: Thermodynamics
+
+2. Which law of thermodynamics introduces the concept of entropy and states that it always increases in an isolated system?
+A) Zeroth Law of Thermodynamics
+B) First Law of Thermodynamics
+C) Second Law of Thermodynamics
+D) Third Law of Thermodynamics
+Answer: C
+Subtopic: Thermodynamics`;
+}
+function doSummonParse(){
+  const txt=document.getElementById('summonText').value;
+  summonParsed=parseScroll(txt);
+  const pv=document.getElementById('summonPreview');
+  if(!summonParsed.length){ pv.innerHTML='<div class="empty">The scroll yields no questions. Check its form.</div>'; document.getElementById('summonSeal').disabled=true; return; }
+  pv.innerHTML=`<p class="hint" style="margin-top:14px">${summonParsed.length} question(s) divined. Amend any mis-parse in the Forge after binding.</p>
+    <div style="overflow:auto;max-height:300px;border:1px solid #2a2350;border-radius:8px;margin-top:8px">
+    <table><thead><tr><th>Question</th><th>A</th><th>B</th><th>C</th><th>D</th><th>✓</th><th>Subtopic</th><th>Trap</th></tr></thead>
+    <tbody>${summonParsed.map(q=>`<tr>
+      <td>${esc(q.question.slice(0,60))}${q.question.length>60?'…':''}</td>
+      <td>${esc(q.choices[0].slice(0,18))}</td><td>${esc(q.choices[1].slice(0,18))}</td>
+      <td>${esc(q.choices[2].slice(0,18))}</td><td>${esc(q.choices[3].slice(0,18))}</td>
+      <td class="mono" style="color:var(--success)">${'ABCD'[q.correct]}</td>
+      <td>${esc(q.subtopic)}</td><td>${esc(q.trap.slice(0,24))}</td></tr>`).join('')}</tbody></table></div>`;
+  document.getElementById('summonSeal').disabled=false;
+}
+function commitSummon(){
+  summonParsed.forEach(q=>forgeQuestions.push({...q,choices:[...q.choices]}));
+  closeModal(); renderForgeQ();
+  toast(`${summonParsed.length} rune(s) bound to the Forge. Refine them below.`);
+}
+
+/* ----- Enter the Arena: list ----- */
+function renderArena(){
+  const pane=document.getElementById('battle-arena');
+  const battles=DB.get(DB.k.battles,[]);
+  if(!battles.length){ pane.innerHTML='<div class="empty">No trials await. Forge one first, brave Mage.</div>'; return; }
+  pane.innerHTML=`<h2 style="color:var(--gold);margin-bottom:6px">Choose Your Trial</h2>
+    <p class="modal-sub">Select a battle scroll to enter the arena.</p>
+    <div class="scroll-grid">${battles.slice().reverse().map(b=>`
+      <div class="scroll-card" onclick="beginBattle('${b.id}')">
+        <h3>${esc(b.name)}</h3>
+        <div class="meta">${esc(b.subject)} · ${b.questions.length} rune(s)<br>${b.timeLimit?('⏳ '+b.timeLimit+' min'):'∞ no time ward'}</div>
+        <div class="row-flex" style="margin-top:10px;justify-content:flex-end">
+          <button class="rune-btn danger" title="Unmake" onclick="event.stopPropagation();deleteBattle('${b.id}')">🜂</button>
+        </div>
+      </div>`).join('')}</div>`;
+}
+function deleteBattle(id){
+  openConfirm("Unmake this Trial?","The scroll and its runes will be dispelled.",()=>{
+    DB.set(DB.k.battles,DB.get(DB.k.battles,[]).filter(b=>b.id!==id)); renderArena(); toast("The trial is dispelled.");
+  });
+}
+
+/* ========================================================================
+   TEST BANK — Trial of Chaos (strategically mixed questions)
+   ===================================================================== */
+let bankPick={count:20, strategy:'strategic', time:0};
+function gatherBank(){
+  // aggregate every question across all forged battles, deduped by question text
+  const battles=DB.get(DB.k.battles,[]);
+  const seen=new Set(), bank=[];
+  battles.forEach(b=>b.questions.forEach(q=>{
+    const key=(q.question||'').trim().toLowerCase();
+    if(!key||seen.has(key)) return; seen.add(key);
+    bank.push({ question:q.question, choices:[...q.choices], correct:q.correct,
+      trap:q.trap||'', subtopic:q.subtopic||'General', subject:b.subject||'Unbound' });
+  }));
+  return bank;
+}
+function subtopicAccuracyMap(){
+  const m={};
+  DB.get(DB.k.results,[]).forEach(r=>r.answers.forEach(a=>{
+    const st=a.subtopic||'General'; m[st]=m[st]||{c:0,t:0}; m[st].t++; if(a.correct)m[st].c++;
+  }));
+  return m;
+}
+function recentlyMissedSet(){
+  const set=new Set();
+  DB.get(DB.k.srs,[]).forEach(c=>set.add((c.question||'').trim().toLowerCase()));
+  return set;
+}
+function renderBank(){
+  const pane=document.getElementById('battle-bank');
+  const bank=gatherBank();
+  if(!bank.length){ pane.innerHTML='<div class="empty">The Test Bank is empty. Forge trials first — every question you create feeds the bank.</div>'; return; }
+  // bank composition by subject
+  const bySub={}; bank.forEach(q=>bySub[q.subject]=(bySub[q.subject]||0)+1);
+  const acc=subtopicAccuracyMap();
+  const counts=[10,20,30,50].filter(n=>n<=bank.length);
+  if(!counts.includes(bank.length)) counts.push(bank.length);
+  if(bankPick.count>bank.length) bankPick.count=bank.length;
+  pane.innerHTML=`
+    <div class="panel">
+      <h2 style="color:var(--gold)">⚡ Trial of Chaos</h2>
+      <p class="modal-sub">All your forged questions, pooled into one bank. The Sanctum draws a mixed gauntlet across every topic.</p>
+      <div class="row-flex">
+        <span class="pill gold">${bank.length} questions in the bank</span>
+        ${Object.entries(bySub).map(([s,n])=>`<span class="pill teal">${esc(s)}: ${n}</span>`).join('')}
+      </div>
+
+      <label>Strategy of Summoning</label>
+      <div class="bank-grid">
+        <div class="strat-card ${bankPick.strategy==='strategic'?'sel':''}" onclick="bankPick.strategy='strategic';renderBank()">
+          <h4>🎯 Strategic</h4><p>The system weighs your weakest subtopics and recently-broken wards more heavily.</p>
+        </div>
+        <div class="strat-card ${bankPick.strategy==='balanced'?'sel':''}" onclick="bankPick.strategy='balanced';renderBank()">
+          <h4>⚖ Balanced</h4><p>An even spread across every subject in the bank.</p>
+        </div>
+        <div class="strat-card ${bankPick.strategy==='random'?'sel':''}" onclick="bankPick.strategy='random';renderBank()">
+          <h4>🎲 Pure Chaos</h4><p>A wholly random draw. Trust to fate, Mage.</p>
+        </div>
+      </div>
+
+      <label>Number of Runes</label>
+      <div>${counts.map(n=>`<span class="count-chip ${bankPick.count===n?'sel':''}" onclick="bankPick.count=${n};renderBank()">${n===bank.length?'All '+n:n}</span>`).join('')}</div>
+
+      <label>Time Ward (minutes, 0 = none)</label>
+      <input type="number" min="0" value="${bankPick.time}" style="max-width:160px" oninput="bankPick.time=Math.max(0,parseInt(this.value)||0)">
+
+      ${bankPick.strategy==='strategic'?`<div class="trap-note" style="margin-top:14px">
+        <b style="color:var(--gold);font-family:Cinzel,serif">The Oracle's Targeting:</b>
+        ${strategicPreview(acc)}
+      </div>`:''}
+
+      <div class="modal-actions">
+        <button class="spell-btn" onclick="launchMixedTrial()">Summon the Mixed Trial</button>
+      </div>
+    </div>`;
+}
+function strategicPreview(acc){
+  const ranked=Object.entries(acc).filter(([,o])=>o.t>0).sort((a,b)=>a[1].c/a[1].t-b[1].c/b[1].t).slice(0,4);
+  if(!ranked.length) return ' No battle history yet — the draw will favour unseen and missed questions.';
+  return ' Prioritising '+ranked.map(([k,o])=>`${esc(k)} (${Math.round(o.c/o.t*100)}%)`).join(', ')+'.';
+}
+function weightedSample(items, weights, n){
+  const chosen=[], pool=items.slice(), w=weights.slice();
+  n=Math.min(n,pool.length);
+  for(let k=0;k<n;k++){
+    let total=w.reduce((a,b)=>a+b,0); if(total<=0){ // fallback uniform
+      const i=Math.floor(Math.random()*pool.length); chosen.push(pool[i]); pool.splice(i,1); w.splice(i,1); continue; }
+    let r=Math.random()*total, idx=0;
+    for(let i=0;i<w.length;i++){ r-=w[i]; if(r<=0){ idx=i; break; } }
+    chosen.push(pool[idx]); pool.splice(idx,1); w.splice(idx,1);
+  }
+  return chosen;
+}
+function buildMixedTrial(){
+  const bank=gatherBank();
+  const n=Math.min(bankPick.count,bank.length);
+  let picked;
+  if(bankPick.strategy==='random'){
+    picked=bank.slice().sort(()=>Math.random()-.5).slice(0,n);
+  } else if(bankPick.strategy==='balanced'){
+    // round-robin across subjects
+    const groups={}; bank.forEach(q=>{(groups[q.subject]=groups[q.subject]||[]).push(q);});
+    Object.values(groups).forEach(g=>g.sort(()=>Math.random()-.5));
+    const keys=Object.keys(groups); picked=[]; let gi=0;
+    while(picked.length<n && keys.some(k=>groups[k].length)){
+      const k=keys[gi%keys.length]; if(groups[k].length) picked.push(groups[k].shift()); gi++;
+    }
+  } else { // strategic
+    const acc=subtopicAccuracyMap(); const missed=recentlyMissedSet();
+    const weights=bank.map(q=>{
+      const o=acc[q.subtopic];
+      let w=1;
+      if(o&&o.t>0){ const a=o.c/o.t; w = 1 + (1-a)*3; }       // weaker subtopic → up to 4x
+      else w = 2.2;                                            // never practised → favoured
+      if(missed.has((q.question||'').trim().toLowerCase())) w += 1.5; // recently broken
+      return w;
+    });
+    picked=weightedSample(bank,weights,n).sort(()=>Math.random()-.5);
+  }
+  return { id:'mixed', name:'Trial of Chaos — '+({strategic:'Strategic',balanced:'Balanced',random:'Pure Chaos'}[bankPick.strategy]),
+    subject:'Mixed', timeLimit:bankPick.time||0, questions:picked };
+}
+function launchMixedTrial(){
+  const trial=buildMixedTrial();
+  if(!trial.questions.length){ toast("The bank yielded nothing to summon.",true); return; }
+  beginBattle(null,trial);
+}
+
+
+/* ----- Arena take-test engine ----- */
+let AR=null; // active run state
+function beginBattle(id, custom){
+  const battles=DB.get(DB.k.battles,[]);
+  const b = custom || battles.find(x=>x.id===id);
+  if(!b) return;
+  AR={
+    battle:b, idx:0, mode:'one', // 'one' | 'all'
+    answers:b.questions.map(()=>({sel:null,conf:null})),
+    startTime:Date.now(), timeLeft:b.timeLimit?b.timeLimit*60:null,
+    elapsed:0, finished:false, isDaily:!!custom
+  };
+  go('battle'); battleTab('arena');
+  runArena();
+  startTimer();
+  document.addEventListener('keydown',arenaKeys);
+}
+function startTimer(){
+  stopTimer();
+  AR.timerId=setInterval(()=>{
+    if(!AR||AR.finished) return;
+    AR.elapsed=Math.floor((Date.now()-AR.startTime)/1000);
+    if(AR.timeLeft!==null){
+      const left=AR.battle.timeLimit*60-AR.elapsed;
+      AR.timeLeft=left;
+      if(left<=0){ AR.timeLeft=0; updateTimerDisplay(); flashTimeout(); submitArena(true); return; }
+    }
+    updateTimerDisplay();
+  },1000);
+}
+function stopTimer(){ if(AR&&AR.timerId) clearInterval(AR.timerId); }
+function updateTimerDisplay(){
+  const el=document.getElementById('arenaTimer'); if(!el) return;
+  let s = AR.timeLeft!==null?AR.timeLeft:AR.elapsed;
+  const m=Math.floor(s/60), ss=s%60;
+  el.textContent=`${AR.timeLeft!==null?'⏳ ':'⏱ '}${m}:${String(ss).padStart(2,'0')}`;
+  el.classList.toggle('warn', AR.timeLeft!==null && AR.timeLeft<=30);
+}
+function flashTimeout(){
+  const fl=document.createElement('div');
+  fl.style.cssText='position:fixed;inset:0;background:rgba(201,76,76,.45);z-index:300;display:flex;align-items:center;justify-content:center;font-family:Cinzel,serif;font-size:40px;color:#fff;text-shadow:0 0 20px #000';
+  fl.textContent="Time's ward collapses!";
+  document.body.appendChild(fl);
+  setTimeout(()=>fl.remove(),1400);
+}
+function runArena(){
+  const pane=document.getElementById('battle-arena');
+  const b=AR.battle;
+  pane.innerHTML=`
+    <div class="timer-bar">
+      <div><b style="color:var(--gold);font-family:Cinzel,serif">${esc(b.name)}</b>
+      <span class="key-hint"> — ${esc(b.subject)}</span></div>
+      <div class="row-flex">
+        <span class="timer" id="arenaTimer">0:00</span>
+        <button class="spell-btn small teal" onclick="toggleArenaMode()" id="modeBtn">${AR.mode==='one'?'Show All':'One at a Time'}</button>
+        <button class="spell-btn small" onclick="confirmSubmit()">Cast Final Answer</button>
+      </div>
+    </div>
+    <p class="key-hint" style="margin-bottom:10px">Keys: A/B/C/D or 1–4 to choose · Enter/→ next · ← back</p>
+    <div id="arenaBody"></div>`;
+  updateTimerDisplay();
+  renderArenaBody();
+}
+function toggleArenaMode(){ AR.mode=AR.mode==='one'?'all':'one'; document.getElementById('modeBtn').textContent=AR.mode==='one'?'Show All':'One at a Time'; renderArenaBody(); }
+function renderArenaBody(){
+  const body=document.getElementById('arenaBody'); const b=AR.battle;
+  if(AR.mode==='all'){
+    body.innerHTML=b.questions.map((q,i)=>questionCard(q,i)).join('')+navButtons(true);
+  } else {
+    const i=AR.idx;
+    body.innerHTML=questionCard(b.questions[i],i)+navButtons(false);
+  }
+  bindOptionHandlers();
+}
+function questionCard(q,i){
+  const a=AR.answers[i];
+  return `<div class="q-card" data-qi="${i}">
+    <div class="row-flex" style="justify-content:space-between">
+      <span class="pill gold">Rune ${i+1} / ${AR.battle.questions.length}</span>
+      ${q.subtopic?`<span class="pill teal">${esc(q.subtopic)}</span>`:''}
+    </div>
+    <div class="qtext" style="margin-top:10px">${renderMarkdown(q.question)}</div>
+    ${[0,1,2,3].map(c=>q.choices[c]!==''?`
+      <div class="opt ${a.sel===c?'selected':''}" data-qi="${i}" data-c="${c}">
+        <span class="kkey">${'ABCD'[c]}</span><span>${renderInline(q.choices[c])}</span>
+      </div>`:'').join('')}
+    <div class="confidence">
+      <span class="key-hint" style="align-self:center">Confidence:</span>
+      <button class="conf-btn sure ${a.conf==='Sure'?'on':''}" data-conf="Sure" data-qi="${i}">Sure</button>
+      <button class="conf-btn guess ${a.conf==='Guess'?'on':''}" data-conf="Guess" data-qi="${i}">Guess</button>
+    </div>
+  </div>`;
+}
+function navButtons(all){
+  if(all) return `<div class="row-flex" style="justify-content:flex-end;margin-top:8px"><button class="spell-btn" onclick="confirmSubmit()">Cast Final Answer</button></div>`;
+  return `<div class="row-flex" style="justify-content:space-between;margin-top:8px">
+    <button class="spell-btn small" onclick="arenaNav(-1)" ${AR.idx===0?'disabled':''}>← Previous</button>
+    ${AR.idx<AR.battle.questions.length-1
+      ?`<button class="spell-btn small" onclick="arenaNav(1)">Next →</button>`
+      :`<button class="spell-btn" onclick="confirmSubmit()">Cast Final Answer</button>`}
+  </div>`;
+}
+function bindOptionHandlers(){
+  document.querySelectorAll('.opt[data-c]').forEach(o=>{
+    o.onclick=()=>{ const i=+o.dataset.qi,c=+o.dataset.c; AR.answers[i].sel=c; renderArenaBody(); };
+  });
+  document.querySelectorAll('.conf-btn[data-conf]').forEach(btn=>{
+    btn.onclick=()=>{ const i=+btn.dataset.qi; AR.answers[i].conf=btn.dataset.conf; renderArenaBody(); };
+  });
+}
+function arenaNav(d){ AR.idx=Math.max(0,Math.min(AR.battle.questions.length-1,AR.idx+d)); renderArenaBody(); window.scrollTo(0,0); }
+function arenaKeys(e){
+  if(!AR||AR.finished) return;
+  if(document.querySelector('.modal-bg.open')) return;
+  const tag=document.activeElement.tagName;
+  if(tag==='INPUT'||tag==='TEXTAREA') return;
+  const i=AR.mode==='one'?AR.idx:null;
+  const map={a:0,b:1,c:2,d:3,'1':0,'2':1,'3':2,'4':3};
+  const k=e.key.toLowerCase();
+  if(map[k]!==undefined && i!==null){ const c=map[k]; if(AR.battle.questions[i].choices[c]!==''){ AR.answers[i].sel=c; renderArenaBody(); } e.preventDefault(); }
+  else if((e.key==='Enter'||e.key==='ArrowRight')){ if(AR.mode==='one'){ if(AR.idx<AR.battle.questions.length-1) arenaNav(1); else confirmSubmit(); } e.preventDefault(); }
+  else if(e.key==='ArrowLeft'){ if(AR.mode==='one') arenaNav(-1); e.preventDefault(); }
+}
+function confirmSubmit(){
+  const unanswered=AR.answers.filter(a=>a.sel===null).length;
+  openConfirmCast(unanswered);
+}
+function openConfirmCast(unanswered){
+  openModal(`
+    <h2>Cast the Final Answer?</h2>
+    <p class="modal-sub">${unanswered?`${unanswered} rune(s) remain unanswered. They shall be counted as broken wards.`:'All runes answered. The Sanctum awaits your judgment.'}</p>
+    <div class="modal-actions">
+      <button class="spell-btn small" onclick="closeModal()">Return to Battle</button>
+      <button class="spell-btn" onclick="closeModal();submitArena(false)">Cast It</button>
+    </div>`);
+}
+function submitArena(auto){
+  if(!AR||AR.finished) return;
+  AR.finished=true; stopTimer(); document.removeEventListener('keydown',arenaKeys);
+  const b=AR.battle; const elapsed=AR.elapsed;
+  const answers=b.questions.map((q,i)=>{
+    const a=AR.answers[i];
+    const correct=a.sel===q.correct;
+    return { question:q.question, choices:q.choices, correct, sel:a.sel,
+      correctIdx:q.correct, conf:a.conf, trap:q.trap, subtopic:q.subtopic||'General',
+      subject:b.subject };
+  });
+  const score=answers.filter(a=>a.correct).length;
+  const pct=Math.round(score/b.questions.length*100);
+  const result={ id:uid(), battleId:b.id, name:b.name, subject:b.subject,
+    date:new Date().toISOString(), pct, score, total:b.questions.length,
+    elapsed, answers };
+  if(!AR.isDaily){ const results=DB.get(DB.k.results,[]); results.push(result); DB.set(DB.k.results,results); }
+  else { const results=DB.get(DB.k.results,[]); results.push(result); DB.set(DB.k.results,results); }
+  updateSRS(answers);
+  showResult(result,auto);
+}
+function rankFor(pct){
+  if(pct>=90) return {t:'Archmage',cls:''};
+  if(pct>=75) return {t:'Battle Mage',cls:''};
+  if(pct>=60) return {t:'Apprentice',cls:''};
+  return {t:'Fallen Initiate',cls:'low'};
+}
+function showResult(r,auto){
+  const rank=rankFor(r.pct);
+  const wrongs=r.answers.filter(a=>!a.correct);
+  const m=Math.floor(r.elapsed/60), s=r.elapsed%60;
+  const pane=document.getElementById('battle-arena');
+  pane.innerHTML=`
+    <div class="result-hero">
+      <div class="rank">${rank.t}</div>
+      <div class="pct ${rank.cls}">${r.pct}%</div>
+      <p style="color:var(--text)">${r.score} of ${r.total} wards held · ⏱ ${m}m ${s}s${auto?' · <span style="color:var(--danger)">time expired</span>':''}</p>
+      <p class="flavor-quote" style="margin-top:8px">${r.pct>=90?'The Sanctum bows to your mastery.':r.pct>=75?'A formidable showing, Mage.':r.pct>=60?'You endure, but the arts demand more.':'The wards lie shattered. Rise and study anew.'}</p>
+    </div>
+    <div class="panel">
+      <h3 style="color:var(--gold)">Breakdown of Broken Wards</h3>
+      ${wrongs.length?wrongs.map((a,wi)=>resultWrongCard(a,wi)).join(''):'<p class="flavor-quote" style="margin-top:10px">Not a single ward broke. Flawless.</p>'}
+      <div class="divider"></div>
+      <details class="chron"><summary>▾ Full Question Review</summary>
+        ${r.answers.map((a,i)=>reviewLine(a,i)).join('')}
+      </details>
+      <div class="modal-actions">
+        <button class="spell-btn small teal" onclick="battleTab('chronicle')">View Chronicle</button>
+        <button class="spell-btn small" onclick="battleTab('oracle')">Consult the Oracle</button>
+        <button class="spell-btn" onclick="battleTab('arena')">Return to Arena</button>
+      </div>
+    </div>`;
+  window.__wrongs=wrongs;
+  AR=null;
+}
+function resultWrongCard(a,wi){
+  const selTxt=a.sel===null?'<em>unanswered</em>':`${'ABCD'[a.sel]}) ${esc(a.choices[a.sel])}`;
+  const flag=(a.conf==='Sure')?'<span class="pill danger">Confident yet broken — a true gap</span>':'';
+  return `<div class="trap-note" style="border-left-color:var(--danger);background:rgba(201,76,76,.06)">
+    <div style="font-style:normal">${renderMarkdown(a.question)}</div>
+    <div style="margin-top:6px"><span class="pill danger">Your ward: ${selTxt}</span>
+      <span class="pill success">Truth: ${'ABCD'[a.correctIdx]}) ${esc(a.choices[a.correctIdx])}</span>
+      ${a.subtopic?`<span class="pill teal">${esc(a.subtopic)}</span>`:''} ${flag}</div>
+    ${a.trap?`<div style="margin-top:6px;color:var(--gold)">⚠ ${renderMarkdown(a.trap)}</div>`:''}
+    <button class="spell-btn small" style="margin-top:8px" onclick="inscribeToCodex(${wi})">Inscribe to Codex</button>
+  </div>`;
+}
+function reviewLine(a,i){
+  return `<div style="padding:8px 0;border-bottom:1px solid #1f1a3c">
+    <span class="pill ${a.correct?'success':'danger'}">${a.correct?'✓ held':'✗ broken'}</span>
+    <span class="key-hint">Rune ${i+1}</span>
+    <div style="margin-top:4px">${renderMarkdown(a.question)}</div>
+    <div class="key-hint">Truth: ${'ABCD'[a.correctIdx]}) ${esc(a.choices[a.correctIdx])}${a.conf?' · you were '+a.conf:''}</div>
+  </div>`;
+}
+function inscribeToCodex(wi){
+  const a=(window.__wrongs||[])[wi]; if(!a) return;
+  openCodexModal(null,{subtopic:a.subtopic,question:a.question,answer:'ABCD'[a.correctIdx]+') '+a.choices[a.correctIdx]});
+}
+
+
+/* ----- Chronicle ----- */
+let chronLimit=30;
+function renderChronicle(){
+  const pane=document.getElementById('battle-chronicle');
+  const results=DB.get(DB.k.results,[]).slice().reverse();
+  if(!results.length){ pane.innerHTML='<div class="empty">No battles yet stain the chronicle. The arena awaits.</div>'; return; }
+  const shown=results.slice(0,chronLimit);
+  pane.innerHTML=`<h2 style="color:var(--gold);margin-bottom:6px">Chronicle of Battles</h2>
+    <p class="modal-sub">Every trial endured, etched in eternal ink. <span class="key-hint">(${results.length} total)</span></p>
+    ${shown.map(r=>{
+      const rank=rankFor(r.pct);
+      return `<details class="chron">
+        <summary>
+          <span class="pill ${r.pct>=75?'success':r.pct>=60?'gold':'danger'}">${r.pct}%</span>
+          <b>${esc(r.name)}</b>
+          <span class="key-hint">${esc(r.subject)} · ${fmtDate(r.date)} · ${rank.t}</span>
+        </summary>
+        ${r.answers.map((a,i)=>reviewLine(a,i)).join('')}
+        <div class="row-flex" style="justify-content:flex-end;padding:8px 0">
+          <button class="rune-btn danger" title="Expunge from Chronicle" onclick="deleteResult('${r.id}')">🜂 Expunge</button>
+        </div>
+      </details>`;
+    }).join('')}
+    ${results.length>chronLimit?`<div class="pager"><button class="spell-btn small" onclick="chronLimit+=30;renderChronicle()">Reveal older battles (${results.length-chronLimit} remain)</button></div>`:''}`;
+}
+function deleteResult(id){
+  openConfirm("Expunge this battle?","It will vanish from the chronicle and the Oracle's sight.",()=>{
+    DB.set(DB.k.results,DB.get(DB.k.results,[]).filter(r=>r.id!==id)); renderChronicle(); toast("The memory fades.");
+  });
+}
+
+/* ----- Oracle ----- */
+function renderOracle(){
+  const pane=document.getElementById('battle-oracle');
+  const results=DB.get(DB.k.results,[]);
+  if(!results.length){ pane.innerHTML='<div class="empty">The Oracle slumbers. Fight battles to awaken her sight.</div>'; return; }
+  // subtopic stats
+  const sub={}, subj={}; let confWrong=0, luckyGuess=0;
+  const confWrongList=[];
+  results.forEach(r=>r.answers.forEach(a=>{
+    const st=a.subtopic||'General';
+    sub[st]=sub[st]||{c:0,t:0}; sub[st].t++; if(a.correct)sub[st].c++;
+    const sj=a.subject||r.subject||'Unbound';
+    subj[sj]=subj[sj]||{c:0,t:0}; subj[sj].t++; if(a.correct)subj[sj].c++;
+    if(!a.correct&&a.conf==='Sure'){confWrong++; confWrongList.push(a);}
+    if(a.correct&&a.conf==='Guess') luckyGuess++;
+  }));
+  // weakest subtopic (min accuracy, require >=1)
+  let weakest=null,wAcc=101;
+  Object.entries(sub).forEach(([k,o])=>{const acc=o.c/o.t*100; if(acc<wAcc||(acc===wAcc&&(!weakest||o.t>sub[weakest].t))){wAcc=acc;weakest=k;}});
+  const subjBars=Object.entries(subj).sort((a,b)=>a[1].c/a[1].t-b[1].c/b[1].t)
+    .map(([k,o])=>barRow(k,Math.round(o.c/o.t*100),o)).join('');
+  const subBars=Object.entries(sub).sort((a,b)=>a[1].c/a[1].t-b[1].c/b[1].t)
+    .map(([k,o])=>barRow(k,Math.round(o.c/o.t*100),o)).join('');
+  pane.innerHTML=`
+    <div class="panel">
+      <h2 style="color:var(--gold)">🔮 The Oracle</h2>
+      <p class="modal-sub">She reads the patterns of your every trial.</p>
+      <div class="result-hero" style="padding:18px">
+        <p style="color:var(--text)">The single ward most often broken:</p>
+        <div class="rank" style="font-size:30px">${weakest?esc(weakest):'—'}</div>
+        <p class="flavor-quote">${weakest?`The Oracle advises focusing on ${esc(weakest)}.`:'No weakness yet revealed.'}</p>
+      </div>
+      <div class="row-flex" style="gap:30px;align-items:flex-start">
+        <div style="flex:1;min-width:280px">
+          <h3 style="color:var(--teal)">Mastery by Subject</h3>${subjBars||'<p class="hint">—</p>'}
+        </div>
+        <div style="flex:1;min-width:280px">
+          <h3 style="color:var(--teal)">Mastery by Subtopic</h3>${subBars||'<p class="hint">—</p>'}
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="row-flex">
+        <div class="stat-card" style="flex:1"><span class="stat-num" style="color:var(--danger)">${confWrong}</span><span class="stat-lbl">Confident yet Wrong — true gaps</span></div>
+        <div class="stat-card" style="flex:1"><span class="stat-num" style="color:var(--gold)">${luckyGuess}</span><span class="stat-lbl">Lucky Guesses — fragile knowledge</span></div>
+      </div>
+      ${confWrong?`<h3 style="color:var(--danger);margin-top:16px">Concept Gaps to Confront</h3>
+        ${confWrongList.slice(0,8).map(a=>`<div class="trap-note" style="border-left-color:var(--danger)">
+          <div style="font-style:normal">${renderMarkdown(a.question)}</div>
+          <div class="key-hint">Truth: ${'ABCD'[a.correctIdx]}) ${esc(a.choices[a.correctIdx])} · ${esc(a.subtopic||'General')}</div></div>`).join('')}`:''}
+    </div>`;
+}
+function barRow(label,pct,o){
+  return `<div class="bar-row"><div class="bl">${esc(label)}</div>
+    <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+    <div class="bv">${pct}% (${o.c}/${o.t})</div></div>`;
+}
+
+/* ========================================================================
+   SPACED REPETITION — Daily Reckoning
+   ===================================================================== */
+const INTERVALS=[1,3,7,14];
+function updateSRS(answers){
+  let srs=DB.get(DB.k.srs,[]);
+  answers.forEach(a=>{
+    if(a.correct) return; // only missed questions become / reset cards here
+    // a missed question becomes a card due tomorrow (1d), reset if exists
+    const key=a.question.slice(0,120)+'|'+(a.subtopic||'');
+    let card=srs.find(c=>c.key===key);
+    const now=Date.now();
+    const due=now; // first miss is due immediately for today's reckoning
+    if(card){ card.stage=0; card.due=due; card.lastWrong=now;
+      card.question=a.question; card.choices=a.choices; card.correctIdx=a.correctIdx; card.subtopic=a.subtopic||'General'; card.subject=a.subject; card.trap=a.trap; }
+    else srs.push({ id:uid(), key, stage:0, due, question:a.question, choices:a.choices,
+      correctIdx:a.correctIdx, subtopic:a.subtopic||'General', subject:a.subject||'Unbound', trap:a.trap||'' });
+  });
+  DB.set(DB.k.srs,srs);
+}
+function dueCards(){
+  const now=Date.now();
+  return DB.get(DB.k.srs,[]).filter(c=>c.due<=now);
+}
+function startDailyReckoning(){
+  const due=dueCards();
+  if(!due.length){ toast("No reckonings are due, Mage. The cards rest."); return; }
+  const battle={ id:'daily', name:'Daily Reckoning', subject:'Spaced Repetition', timeLimit:0,
+    questions:due.map(c=>({question:c.question,choices:c.choices,correct:c.correctIdx,trap:c.trap,subtopic:c.subtopic,_srsId:c.id})) };
+  // store srs ids alongside
+  AR_DAILY_IDS=due.map(c=>c.id);
+  beginBattle(null,battle);
+}
+let AR_DAILY_IDS=[];
+// hook into submit for daily: advance/reset intervals
+const _origSubmit=submitArena;
+submitArena=function(auto){
+  const wasDaily=AR&&AR.isDaily;
+  const battleQs=AR?AR.battle.questions:[];
+  const ans=AR?AR.answers.slice():[];
+  _origSubmit(auto);
+  if(wasDaily){
+    let srs=DB.get(DB.k.srs,[]);
+    battleQs.forEach((q,i)=>{
+      if(!q._srsId) return;
+      const card=srs.find(c=>c.id===q._srsId); if(!card) return;
+      const correct=ans[i].sel===q.correct;
+      if(correct){ card.stage=Math.min(INTERVALS.length-1,card.stage+1); card.due=Date.now()+INTERVALS[card.stage]*86400000; }
+      else { card.stage=0; card.due=Date.now()+INTERVALS[0]*86400000; }
+    });
+    // remove cards that reached the final stage AND were answered correctly (graduated)? keep them cycling.
+    DB.set(DB.k.srs,srs);
+  }
+};
+
+/* ========================================================================
+   ERROR CODEX
+   ===================================================================== */
+const ERROR_TYPES=['Concept Gap','Setup Error','Algebra Slip','Shortcut Missed','Misread/Trap'];
+let codexSort={key:'subtopic',dir:1};
+let codexPage=0;
+function ensureCodexFilterOptions(){
+  const sel=document.getElementById('codexFilterType');
+  if(sel.options.length<=1){ ERROR_TYPES.forEach(t=>{const o=document.createElement('option');o.value=t;o.textContent=t;sel.appendChild(o);}); }
+}
+function renderCodex(){
+  ensureCodexFilterOptions();
+  let rows=DB.get(DB.k.codex,[]);
+  const ftype=document.getElementById('codexFilterType').value;
+  const search=(document.getElementById('codexSearch').value||'').toLowerCase();
+  if(ftype) rows=rows.filter(r=>r.type===ftype);
+  if(search) rows=rows.filter(r=>(r.subtopic||'').toLowerCase().includes(search));
+  rows=rows.slice().sort((a,b)=>{
+    const k=codexSort.key; let va=(a[k]||'').toLowerCase(), vb=(b[k]||'').toLowerCase();
+    return va<vb?-codexSort.dir:va>vb?codexSort.dir:0;
+  });
+  // summary badges
+  const all=DB.get(DB.k.codex,[]);
+  const counts={}; ERROR_TYPES.forEach(t=>counts[t]=0); all.forEach(r=>counts[r.type]=(counts[r.type]||0)+1);
+  document.getElementById('codexSummary').innerHTML=ERROR_TYPES.map(t=>
+    `<span class="pill ${t==='Concept Gap'?'danger':t==='Misread/Trap'?'gold':'teal'}">${esc(t)}: ${counts[t]||0}</span>`).join('')
+    +`<span class="pill">Total: ${all.length}</span>`;
+  // update card-due badges
+  const cdue=codexDueCount();
+  const cb=document.getElementById('codexDueBadge'); if(cb){ cb.textContent=cdue; cb.className='badge'+(cdue?'':' zero'); }
+  const wrap=document.getElementById('codexTableWrap');
+  if(!rows.length){ wrap.innerHTML='<div class="empty">The Codex is unblemished — or your errors remain unconfronted. Inscribe one.</div>'; return; }
+  // pagination (scalability safeguard)
+  const PAGE=25, pages=Math.ceil(rows.length/PAGE);
+  if(codexPage>=pages) codexPage=0;
+  const pageRows=rows.slice(codexPage*PAGE,(codexPage+1)*PAGE);
+  const now=Date.now();
+  wrap.innerHTML=`<div style="overflow:auto"><table>
+    <thead><tr>
+      <th onclick="setCodexSort('subtopic')">Subtopic ${sortArrow('subtopic')}</th>
+      <th>Question</th>
+      <th onclick="setCodexSort('type')">Error Type ${sortArrow('type')}</th>
+      <th>Correct Answer / Solution</th>
+      <th>Notes / Shortcuts</th>
+      <th>Card</th>
+      <th></th>
+    </tr></thead>
+    <tbody>${pageRows.map(r=>`<tr>
+      <td>${esc(r.subtopic)}</td>
+      <td>${renderMarkdown(r.question)}</td>
+      <td><span class="pill ${r.type==='Concept Gap'?'danger':r.type==='Misread/Trap'?'gold':'teal'}">${esc(r.type)}</span></td>
+      <td>${renderMarkdown(r.answer)}</td>
+      <td>${renderMarkdown(r.notes)}</td>
+      <td style="white-space:nowrap">${r.srsEnabled===false?'<span class="pill">off</span>':(!r.srsDue||r.srsDue<=now)?'<span class="pill danger">due</span>':'<span class="pill success">'+cardDueIn(r.srsDue)+'</span>'}</td>
+      <td style="white-space:nowrap">
+        <button class="rune-btn" title="Amend" onclick="openCodexModal('${r.id}')">✎</button>
+        <button class="rune-btn danger" title="Unmake" onclick="deleteCodex('${r.id}')">🜂</button>
+      </td>
+    </tr>`).join('')}</tbody></table></div>
+    ${pages>1?`<div class="pager">
+      <button class="spell-btn small" onclick="codexPage=Math.max(0,codexPage-1);renderCodex()" ${codexPage===0?'disabled':''}>‹ Prev</button>
+      <span class="pinfo">Page ${codexPage+1} of ${pages} · ${rows.length} entries</span>
+      <button class="spell-btn small" onclick="codexPage=Math.min(${pages-1},codexPage+1);renderCodex()" ${codexPage>=pages-1?'disabled':''}>Next ›</button>
+    </div>`:''}`;
+}
+function cardDueIn(due){
+  const d=Math.ceil((due-Date.now())/86400000);
+  return d<=0?'due':d===1?'1d':d+'d';
+}
+function sortArrow(k){ return codexSort.key===k?(codexSort.dir>0?'▲':'▼'):''; }
+function setCodexSort(k){ if(codexSort.key===k)codexSort.dir*=-1; else {codexSort.key=k;codexSort.dir=1;} codexPage=0; renderCodex(); }
+
+function openCodexModal(id,prefill){
+  const rows=DB.get(DB.k.codex,[]);
+  const r=id?rows.find(x=>x.id===id):null;
+  const d=r||prefill||{};
+  openModal(`
+    <h2>${r?'Amend the Error':'Inscribe an Error'}</h2>
+    <p class="modal-sub">Name the failing, that it may never break you again. <span class="tex-hint">ƒ(x) $…$ ok · paste images ok</span></p>
+    <label>Subtopic</label>
+    <input id="cxSubtopic" value="${esc(d.subtopic||'')}" placeholder="e.g. Thermodynamics">
+    <label>Question</label>
+    <textarea id="cxQuestion" placeholder="What was asked?">${esc(d.question||'')}</textarea>
+    <label>Error Type</label>
+    <select id="cxType">${ERROR_TYPES.map(t=>`<option ${d.type===t?'selected':''}>${t}</option>`).join('')}</select>
+    <label>Correct Answer / Solution</label>
+    <textarea id="cxAnswer" placeholder="The true path">${esc(d.answer||'')}</textarea>
+    <label>Notes / Shortcuts</label>
+    <textarea id="cxNotes" placeholder="The shortcut you missed, the lesson to carry">${esc(d.notes||'')}</textarea>
+    <label style="display:flex;align-items:center;gap:10px;text-transform:none;color:var(--text);font-family:inherit;font-size:15px;margin-top:14px">
+      <input type="checkbox" id="cxSrs" style="width:auto" ${d.srsEnabled===false?'':'checked'}>
+      Bind as a spaced-repetition card (study in the Codex deck)
+    </label>
+    <div class="modal-actions">
+      <button class="spell-btn danger small" onclick="closeModal()">Abandon</button>
+      <button class="spell-btn" onclick="saveCodex('${r?r.id:''}')">Seal the Inscription</button>
+    </div>`);
+  ['cxQuestion','cxAnswer','cxNotes'].forEach(idd=>attachImagePaste(document.getElementById(idd)));
+}
+function saveCodex(id){
+  const data={ subtopic:document.getElementById('cxSubtopic').value.trim(),
+    question:document.getElementById('cxQuestion').value.trim(),
+    type:document.getElementById('cxType').value,
+    answer:document.getElementById('cxAnswer').value.trim(),
+    notes:document.getElementById('cxNotes').value.trim(),
+    srsEnabled:document.getElementById('cxSrs').checked };
+  if(!data.question){ toast("An error needs its question.",true); return; }
+  const rows=DB.get(DB.k.codex,[]);
+  if(id){ Object.assign(rows.find(x=>x.id===id),data); }
+  else rows.push({id:uid(),...data,created:Date.now(),srsStage:0,srsReps:0,srsLapses:0,srsDue:Date.now()});
+  if(DB.set(DB.k.codex,rows)){ closeModal(); if(currentSection==='codex')renderCodex(); toast("The error is inscribed into the Codex."); }
+}
+function deleteCodex(id){
+  openConfirm("Unmake this entry?","The lesson will be struck from the Codex.",()=>{
+    DB.set(DB.k.codex,DB.get(DB.k.codex,[]).filter(r=>r.id!==id)); renderCodex(); toast("The inscription is dispelled.");
+  });
+}
+function exportCodexCSV(){
+  const rows=DB.get(DB.k.codex,[]);
+  if(!rows.length){ toast("Nothing to export — the Codex is bare.",true); return; }
+  const head=['Subtopic','Question','Error Type','Correct Answer/Solution','Notes/Shortcuts'];
+  const csv=[head.join(',')].concat(rows.map(r=>
+    [r.subtopic,r.question,r.type,r.answer,r.notes].map(csvCell).join(','))).join('\n');
+  const uri='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  const a=document.createElement('a'); a.href=uri; a.download='sanctum_error_codex.csv'; a.click();
+  toast("The Codex is exported to a mortal scroll (CSV).");
+}
+function csvCell(v){ v=(v==null?'':String(v)).replace(/"/g,'""'); return `"${v}"`; }
+
+/* ========================================================================
+   CODEX FLASHCARDS — Anki-style spaced repetition
+   ===================================================================== */
+const CARD_INT=[1,3,7,14,30,60]; // days per stage
+let CR=null; // active card-review session
+function codexDueCount(){
+  const now=Date.now();
+  return DB.get(DB.k.codex,[]).filter(c=>c.srsEnabled!==false && (!c.srsDue||c.srsDue<=now)).length;
+}
+function startCodexReview(){
+  const now=Date.now();
+  const due=DB.get(DB.k.codex,[]).filter(c=>c.srsEnabled!==false && (!c.srsDue||c.srsDue<=now));
+  if(!due.length){ toast("No codex cards are due, Mage. Your wards hold."); return; }
+  CR={ queue:due.map(c=>c.id).sort(()=>Math.random()-.5), pos:0, flipped:false, reviewed:0, again:0 };
+  document.getElementById('cardOverlay').classList.add('open');
+  document.addEventListener('keydown',cardKeys);
+  showCard();
+}
+function closeCardOverlay(){
+  document.getElementById('cardOverlay').classList.remove('open');
+  document.removeEventListener('keydown',cardKeys);
+  CR=null;
+  if(currentSection==='codex') renderCodex();
+  if(currentSection==='home') renderHome();
+}
+function showCard(){
+  const wrap=document.getElementById('flashWrap');
+  if(!CR||CR.pos>=CR.queue.length){
+    wrap.innerHTML=`<div class="panel flash-done">
+      <span class="frame-corner fc-tl"></span><span class="frame-corner fc-tr"></span>
+      <span class="frame-corner fc-bl"></span><span class="frame-corner fc-br"></span>
+      <div class="big">Reckoning Complete</div>
+      <p class="modal-sub">${CR?CR.reviewed:0} card(s) reviewed${CR&&CR.again?` · ${CR.again} revisited`:''}.</p>
+      <p class="flavor-quote">The lessons settle deeper into memory.</p>
+      <div class="flash-controls"><button class="spell-btn" onclick="closeCardOverlay()">Return to the Codex</button></div>
+    </div>`;
+    return;
+  }
+  const c=DB.get(DB.k.codex,[]).find(x=>x.id===CR.queue[CR.pos]);
+  if(!c){ CR.pos++; showCard(); return; }
+  CR.flipped=false;
+  wrap.innerHTML=`
+    <div class="flash-progress">
+      <span>Card ${Math.min(CR.pos+1,CR.queue.length)} / ${CR.queue.length}</span>
+      <span>${esc(c.subtopic||'General')}</span>
+      <span style="cursor:pointer" onclick="closeCardOverlay()">✕ End</span>
+    </div>
+    <div class="flashcard" id="flashCard" onclick="flipCard()">
+      <div class="flash-inner">
+        <div class="flash-face">
+          <div class="ftag">The Question</div>
+          <div class="flash-q">${renderMarkdown(c.question)}</div>
+          <p class="key-hint" style="text-align:center;margin-top:18px">Tap or press Space to reveal</p>
+        </div>
+        <div class="flash-face flash-back">
+          <div class="ftag">The Truth</div>
+          <div class="flash-a">${c.answer?renderMarkdown(c.answer):'<em>No solution recorded — amend this entry.</em>'}</div>
+          ${c.notes?`<div class="trap-note" style="margin-top:12px">${renderMarkdown(c.notes)}</div>`:''}
+          <div class="flash-meta"><span class="pill teal">${esc(c.subtopic||'General')}</span><span class="pill gold">${esc(c.type||'')}</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="flash-controls" id="flashControls"></div>`;
+  updateCardControls();
+}
+function flipCard(){ if(!CR||CR.flipped) return; CR.flipped=true; const fc=document.getElementById('flashCard'); if(fc)fc.classList.add('flipped'); updateCardControls(); }
+function updateCardControls(){
+  const ctr=document.getElementById('flashControls'); if(!ctr) return;
+  if(!CR.flipped){ ctr.innerHTML=`<button class="spell-btn teal" onclick="flipCard()">Reveal the Truth</button>`; return; }
+  ctr.innerHTML=`
+    <button class="rate-btn rate-again" onclick="rateCard('again')">Again<span class="key-hint"><br>1 · soon</span></button>
+    <button class="rate-btn rate-hard" onclick="rateCard('hard')">Hard<span class="key-hint"><br>2 · 1d</span></button>
+    <button class="rate-btn rate-good" onclick="rateCard('good')">Good<span class="key-hint"><br>3</span></button>
+    <button class="rate-btn rate-easy" onclick="rateCard('easy')">Easy<span class="key-hint"><br>4</span></button>`;
+}
+function rateCard(rating){
+  if(!CR||!CR.flipped) return;
+  const codex=DB.get(DB.k.codex,[]);
+  const c=codex.find(x=>x.id===CR.queue[CR.pos]);
+  if(!c){ CR.pos++; showCard(); return; }
+  const now=Date.now(), max=CARD_INT.length-1;
+  c.srsStage=c.srsStage||0;
+  if(rating==='again'){ c.srsStage=0; c.srsLapses=(c.srsLapses||0)+1; c.srsDue=now; CR.again++; CR.queue.push(c.id); }
+  else if(rating==='hard'){ c.srsDue=now+1*86400000; }
+  else if(rating==='good'){ c.srsStage=Math.min(max,c.srsStage+1); c.srsDue=now+CARD_INT[c.srsStage]*86400000; }
+  else if(rating==='easy'){ c.srsStage=Math.min(max,c.srsStage+2); c.srsDue=now+CARD_INT[c.srsStage]*86400000; }
+  c.srsReps=(c.srsReps||0)+1; c.srsLast=now;
+  DB.set(DB.k.codex,codex);
+  CR.reviewed++; CR.pos++;
+  showCard();
+}
+function cardKeys(e){
+  if(!CR) return;
+  if(e.key===' '||e.key==='Enter'){ if(!CR.flipped) flipCard(); e.preventDefault(); }
+  else if(CR.flipped && ['1','2','3','4'].includes(e.key)){ rateCard({'1':'again','2':'hard','3':'good','4':'easy'}[e.key]); e.preventDefault(); }
+  else if(e.key==='Escape'){ closeCardOverlay(); }
+}
+
+/* ========================================================================
+   BOOT
+   ===================================================================== */
+window.addEventListener('DOMContentLoaded',()=>{
+  initCanvas();
+  initEmbers();
+  // KaTeX may load after; re-render handled inline via renderMarkdown at display time
+});
+</script>
+</body>
+</html>
